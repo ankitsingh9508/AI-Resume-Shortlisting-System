@@ -1,0 +1,671 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ResumeAI | Intelligent Screening</title>
+
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        .sidebar {
+            width: 255px !important;
+            min-width: 255px !important;
+            padding: 25px 17px 18px !important;
+            display: flex !important;
+            flex-direction: column !important;
+            box-sizing: border-box !important;
+        }
+
+        .brand {
+            display: flex !important;
+            align-items: center !important;
+            gap: 12px !important;
+            padding: 0 9px 30px !important;
+            margin: 0 !important;
+            flex-shrink: 0;
+        }
+
+        .brand-icon {
+            display: grid !important;
+            place-items: center !important;
+            width: 43px !important;
+            height: 43px !important;
+            min-width: 43px !important;
+            flex: 0 0 43px !important;
+            border-radius: 13px !important;
+            background: var(--accent) !important;
+            color: #08221e !important;
+            font-size: 23px !important;
+            font-weight: 800 !important;
+            letter-spacing: -2px !important;
+        }
+
+        .brand-name {
+            font-size: 19px !important;
+            font-weight: 800 !important;
+            letter-spacing: -.7px !important;
+        }
+
+        .brand-sub {
+            display: block !important;
+            font-size: 8px !important;
+            font-weight: 700 !important;
+            letter-spacing: 1.2px !important;
+            margin-top: 4px !important;
+        }
+
+        .sidebar-nav {
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 0 !important;
+            width: 100% !important;
+        }
+
+        .nav-label {
+            padding: 0 11px !important;
+            margin: 4px 0 9px !important;
+            font-size: 10px !important;
+            font-weight: 800 !important;
+            letter-spacing: 1.25px !important;
+        }
+
+        .nav-label-spaced {
+            margin-top: 22px !important;
+        }
+
+        .nav-btn {
+            display: flex !important;
+            align-items: center !important;
+            gap: 13px !important;
+            width: 100% !important;
+            min-height: 46px !important;
+            height: 46px !important;
+            padding: 0 12px !important;
+            margin: 0 !important;
+            border: 1px solid transparent !important;
+            border-radius: 10px !important;
+            font-size: 13px !important;
+            font-weight: 600 !important;
+            box-sizing: border-box !important;
+            text-align: left !important;
+            text-decoration: none !important;
+            cursor: pointer;
+        }
+
+        .nav-btn svg {
+            width: 19px !important;
+            height: 19px !important;
+            min-width: 19px !important;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto !important;
+            width: 100% !important;
+            flex-shrink: 0;
+        }
+
+        .sidebar-tip {
+            display: flex !important;
+            gap: 11px !important;
+            padding: 14px 12px !important;
+            margin: 0 0 17px !important;
+            border: 1px solid var(--line) !important;
+            border-radius: 13px !important;
+            background: var(--panel) !important;
+            box-sizing: border-box !important;
+        }
+
+        .user-mini {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .user-info {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .user-info strong,
+        .user-info span {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .results-section[hidden],
+        .summary-modal[hidden] {
+            display: none !important;
+        }
+
+        .summary-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: grid;
+            place-items: center;
+            padding: 20px;
+            background: rgba(0, 0, 0, .65);
+        }
+
+        .summary-modal-content {
+            position: relative;
+            width: min(560px, 100%);
+            max-height: 80vh;
+            overflow-y: auto;
+            padding: 30px;
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            background: var(--panel);
+            color: var(--text);
+        }
+
+        .summary-modal-content h2 {
+            margin: 12px 0 18px;
+        }
+
+        .summary-modal-content p {
+            line-height: 1.7;
+            white-space: pre-wrap;
+        }
+
+        .close-summary {
+            position: absolute;
+            top: 12px;
+            right: 15px;
+            width: 34px;
+            height: 34px;
+            border: 0;
+            border-radius: 9px;
+            background: var(--line);
+            color: var(--text);
+            font-size: 23px;
+            cursor: pointer;
+        }
+
+        .summary-btn {
+            margin-top: 16px;
+            padding: 10px 15px;
+            border: 1px solid var(--line);
+            border-radius: 9px;
+            background: transparent;
+            color: var(--text);
+            font: inherit;
+            cursor: pointer;
+        }
+
+        .summary-btn:hover {
+            border-color: var(--accent);
+        }
+
+        @media (max-width: 760px) {
+            .sidebar {
+                width: 255px !important;
+                min-width: 255px !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+    <symbol id="i-grid" viewBox="0 0 24 24">
+        <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+        <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+        <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+        <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+    </symbol>
+
+    <symbol id="i-users" viewBox="0 0 24 24">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+        <circle cx="10" cy="7" r="4"/>
+        <path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+    </symbol>
+
+    <symbol id="i-clock" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9"/>
+        <path d="M12 7v5l3 2"/>
+    </symbol>
+
+    <symbol id="i-plus" viewBox="0 0 24 24">
+        <path d="M12 5v14M5 12h14"/>
+    </symbol>
+
+    <symbol id="i-download" viewBox="0 0 24 24">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+        <path d="m7 10 5 5 5-5M12 15V3"/>
+    </symbol>
+
+    <symbol id="i-settings" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.6a8 8 0 0 1-1.5.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.6-1.4-2.4 1.4-1.1a8 8 0 0 1 0-1.8L6.3 12l1.4-2.4 1.7.6a8 8 0 0 1 1.5-.9l.3-1.8H14l.3 1.8a8 8 0 0 1 1.5.9l1.7-.6 1.4 2.4-1.4 1.1a8 8 0 0 1-.1 1.9Z"/>
+    </symbol>
+
+    <symbol id="i-logout" viewBox="0 0 24 24">
+        <path d="M10 17l5-5-5-5M15 12H3"/>
+        <path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/>
+    </symbol>
+
+    <symbol id="i-file" viewBox="0 0 24 24">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <path d="M14 2v6h6M8 13h8M8 17h8"/>
+    </symbol>
+
+    <symbol id="i-search" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="7"/>
+        <path d="m20 20-4-4"/>
+    </symbol>
+
+    <symbol id="i-moon" viewBox="0 0 24 24">
+        <path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/>
+    </symbol>
+
+    <symbol id="i-sun" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="4"/>
+        <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>
+    </symbol>
+</svg>
+
+<div class="app-shell">
+
+    <aside class="sidebar" id="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">R.</div>
+            <div>
+                <div class="brand-name">ResumeAI</div>
+                <div class="brand-sub">INTELLIGENT RECRUITMENT</div>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <div class="nav-label">WORKSPACE</div>
+
+            <a href="/hr-dashboard" class="nav-btn">
+                <svg><use href="#i-grid"/></svg>
+                <span>Overview</span>
+            </a>
+
+            <a href="/hr-dashboard#candidates" class="nav-btn">
+                <svg><use href="#i-users"/></svg>
+                <span>Candidates</span>
+            </a>
+
+            <a href="/hr-dashboard#history" class="nav-btn">
+                <svg><use href="#i-clock"/></svg>
+                <span>Screening History</span>
+            </a>
+
+            <div class="nav-label nav-label-spaced">QUICK ACTIONS</div>
+
+            <a href="/screening#screeningFormSection" class="nav-btn active">
+                <svg><use href="#i-plus"/></svg>
+                <span>New Screening</span>
+            </a>
+
+            <button type="button" class="nav-btn" id="exportBtn">
+                <svg><use href="#i-download"/></svg>
+                <span>Export CSV</span>
+            </button>
+
+            <div class="nav-label nav-label-spaced">ACCOUNT</div>
+
+            <a href="/hr-dashboard#profile" class="nav-btn">
+                <svg><use href="#i-settings"/></svg>
+                <span>Profile Settings</span>
+            </a>
+
+            <button type="button" class="nav-btn logout-btn" id="logoutBtn">
+                <svg><use href="#i-logout"/></svg>
+                <span>Logout</span>
+            </button>
+        </nav>
+
+        <div class="user-mini">
+            <div class="avatar hr-avatar" id="sidebarAvatar">HR</div>
+            <div class="user-info">
+                <strong id="sidebarName">HR Workspace</strong>
+                <span id="sidebarEmail">Recruitment Team</span>
+            </div>
+            <span class="online-dot"></span>
+        </div>
+
+    </aside>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <button class="mobile-menu" id="mobileMenu" type="button" aria-label="Open menu">
+                <span></span><span></span><span></span>
+            </button>
+
+            <div class="topbar-heading">
+                <div class="breadcrumb">Workspace / <strong>Resume Screening</strong></div>
+                <h1>Resume Screening</h1>
+            </div>
+
+            <div class="topbar-actions">
+
+                <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle theme">
+                    <svg class="moon-icon"><use href="#i-moon"/></svg>
+                    <svg class="sun-icon"><use href="#i-sun"/></svg>
+                </button>
+
+                <div class="topbar-avatar" id="topbarAvatar">HR</div>
+
+            </div>
+        </header>
+
+        <div class="page-container">
+
+            <section class="welcome-panel">
+
+                <div class="welcome-content">
+
+                    <div class="eyebrow">
+                        <span class="status-dot"></span>
+                        AI-POWERED RECRUITMENT
+                    </div>
+
+                    <h2>Find your next <span>great hire.</span></h2>
+
+                    <p>
+                        Upload candidate resumes and let AI evaluate skills,
+                        experience and job relevance to help you shortlist talent.
+                    </p>
+
+                    <a href="#screeningForm" class="primary-action">
+                        <svg><use href="#i-plus"/></svg>
+                        Start Screening
+                    </a>
+
+                </div>
+
+                <div class="welcome-visual">
+
+                    <div class="visual-circle circle-one"></div>
+                    <div class="visual-circle circle-two"></div>
+
+                    <div class="visual-card">
+
+                        <div class="visual-card-top">
+                            <span class="visual-file-icon">
+                                <svg><use href="#i-file"/></svg>
+                            </span>
+                            <span class="visual-check">✓</span>
+                        </div>
+
+                        <div class="visual-lines">
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                        </div>
+
+                        <div class="visual-score">
+                            <strong>AI</strong>
+                            <span>Smart matching</span>
+                        </div>
+
+                    </div>
+                </div>
+
+            </section>
+
+            <section class="feature-grid">
+
+                <article class="feature-card">
+                    <div class="feature-icon purple">
+                        <svg><use href="#i-file"/></svg>
+                    </div>
+                    <div>
+                        <h3>Resume Analysis</h3>
+                        <p>Extract candidate skills and experience.</p>
+                    </div>
+                </article>
+
+                <article class="feature-card">
+                    <div class="feature-icon green">
+                        <svg><use href="#i-search"/></svg>
+                    </div>
+                    <div>
+                        <h3>Smart Matching</h3>
+                        <p>Compare resumes with job requirements.</p>
+                    </div>
+                </article>
+
+                <article class="feature-card">
+                    <div class="feature-icon orange">
+                        <svg><use href="#i-users"/></svg>
+                    </div>
+                    <div>
+                        <h3>Candidate Ranking</h3>
+                        <p>Identify relevant candidate profiles.</p>
+                    </div>
+                </article>
+
+            </section>
+
+            <section class="screening-section" id="screeningFormSection">
+
+                <div class="section-heading">
+                    <div>
+                        <span class="section-kicker">ANALYSIS WORKSPACE</span>
+                        <h2>Configure your screening</h2>
+                        <p>Provide the job description and upload candidate resumes.</p>
+                    </div>
+
+                    <span class="secure-label"><span></span> Secure processing</span>
+                </div>
+
+                <form id="screeningForm" enctype="multipart/form-data">
+
+                    <div class="form-card">
+
+                        <div class="form-card-heading">
+                            <div class="step-number">01</div>
+                            <div>
+                                <h3>Job Description</h3>
+                                <p>Tell AI what kind of candidate you are looking for.</p>
+                            </div>
+                        </div>
+
+                        <label for="jobDescription">Job requirements</label>
+
+                        <textarea
+                            id="jobDescription"
+                            name="job_description"
+                            placeholder="Enter the job title, required skills, qualifications, experience and responsibilities..."
+                            rows="7"
+                            maxlength="20000"
+                            required
+                        ></textarea>
+
+                        <div class="textarea-footer">
+                            <span>Include relevant skills and qualifications for better matching.</span>
+                            <span id="descriptionCount">0 / 20,000</span>
+                        </div>
+
+                    </div>
+
+                    <div class="form-card upload-card">
+
+                        <div class="form-card-heading">
+                            <div class="step-number">02</div>
+                            <div>
+                                <h3>Upload Resumes</h3>
+                                <p>Add candidate resumes for AI-powered evaluation.</p>
+                            </div>
+                        </div>
+
+                        <label class="upload-box" id="uploadBox" for="resumeFiles">
+
+                            <input
+                                type="file"
+                                id="resumeFiles"
+                                name="files"
+                                accept=".pdf,application/pdf"
+                                multiple
+                                hidden
+                            >
+
+                            <div class="upload-icon">
+                                <svg><use href="#i-file"/></svg>
+                            </div>
+
+                            <h3>Drop your resumes here</h3>
+
+                            <p>or <span>browse files</span> from your computer</p>
+
+                            <div class="upload-formats">PDF supported · Maximum 5 MB each</div>
+
+                        </label>
+
+                        <div id="fileList" class="file-list"></div>
+
+                        <div class="upload-footer">
+                            <span id="selectedFileCount">0 files selected</span>
+                            <span id="uploadLimitText">Maximum 10 resumes per batch</span>
+                        </div>
+
+                    </div>
+
+                    <div class="screening-submit-row">
+
+                        <div class="screening-note">
+                            <span class="note-icon">✦</span>
+                            AI will analyze resumes against your job description.
+                        </div>
+
+                        <button type="submit" id="analyzeButton" class="analyze-button">
+                            <svg><use href="#i-search"/></svg>
+                            <span>Analyze Resumes</span>
+                        </button>
+
+                    </div>
+
+                    <div id="message" class="message" role="status" aria-live="polite"></div>
+
+                </form>
+
+            </section>
+
+            <section class="results-section" id="resultsSection" hidden>
+
+                <div class="section-heading results-heading">
+
+                    <div>
+                        <span class="section-kicker">SCREENING REPORT</span>
+                        <h2>Analysis Results</h2>
+                        <p>Review the AI-generated candidate ranking.</p>
+                    </div>
+
+                    <button type="button" id="downloadButton" class="secondary-action">
+                        <svg><use href="#i-download"/></svg>
+                        Download Report
+                    </button>
+
+                </div>
+
+                <div class="stats-grid">
+
+                    <div class="stat-card">
+                        <span class="stat-label">Total Uploaded</span>
+                        <strong id="totalUploaded">0</strong>
+                        <span class="stat-caption">Resumes received</span>
+                    </div>
+
+                    <div class="stat-card">
+                        <span class="stat-label">Successfully Analyzed</span>
+                        <strong id="totalAnalyzed">0</strong>
+                        <span class="stat-caption">Analysis completed</span>
+                    </div>
+
+                    <div class="stat-card">
+                        <span class="stat-label">Failed Analysis</span>
+                        <strong id="totalFailed">0</strong>
+                        <span class="stat-caption">Could not be processed</span>
+                    </div>
+
+                </div>
+
+                <div class="ranking-card">
+
+                    <div class="ranking-card-heading">
+                        <div>
+                            <h3>Candidate Rankings</h3>
+                            <p>Sorted by job relevance score</p>
+                        </div>
+
+                        <span class="ranking-tag">AI RANKING</span>
+                    </div>
+
+                    <div id="rankingList" class="ranking-list">
+
+                        <div class="empty-results">
+                            <div class="empty-results-icon">
+                                <svg><use href="#i-users"/></svg>
+                            </div>
+
+                            <h3>No screening results yet</h3>
+
+                            <p>
+                                Upload resumes and start analysis to see candidate rankings here.
+                            </p>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <footer class="page-footer">
+                <span>© 2026 ResumeAI. Intelligent Recruitment Workspace.</span>
+                <span>Powered by AI</span>
+            </footer>
+
+        </div>
+
+    </main>
+
+</div>
+
+<!-- AI SUMMARY MODAL -->
+<div class="summary-modal" id="summaryModal" hidden>
+    <div class="summary-modal-content">
+
+        <button
+            type="button"
+            id="closeSummary"
+            class="close-summary"
+            aria-label="Close summary"
+        >×</button>
+
+        <span class="section-kicker">AI CANDIDATE INSIGHT</span>
+
+        <h2 id="summaryTitle">Candidate Summary</h2>
+
+        <p id="summaryBody"></p>
+
+    </div>
+</div>
+
+<script src="/static/script.js" defer></script>
+
+</body>
+</html>

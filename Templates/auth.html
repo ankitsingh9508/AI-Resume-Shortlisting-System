@@ -1,0 +1,517 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ResumeAI | AI Resume Shortlisting</title>
+
+  <link rel="stylesheet" href="/static/auth.css">
+  <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+  <style>
+    /* Illustration layout */
+    .resume-visual {
+      position: absolute;
+      top: 23%;
+      right: -5px;
+      width: 345px;
+      height: 410px;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .resume-visual .orbit {
+      position: absolute;
+      inset: 40px 5px 45px;
+      border: 1px solid rgba(0, 190, 255, .55);
+      border-radius: 50%;
+      transform: rotate(-20deg);
+      box-shadow: 0 0 30px rgba(0, 119, 255, .12);
+    }
+
+    .resume-visual .orbit-two {
+      inset: 60px -8px 35px;
+      transform: rotate(25deg);
+      border-color: rgba(0, 225, 255, .35);
+    }
+
+    .resume-stack {
+      position: absolute;
+      top: 55px;
+      left: 47px;
+      width: 190px;
+      height: 250px;
+      transform: rotate(-8deg);
+    }
+
+    .resume-page {
+      position: absolute;
+      inset: 0;
+      border-radius: 13px;
+      border: 1px solid #168aff;
+      background: linear-gradient(145deg, #104a9d, #041b4b);
+      box-shadow: 0 0 22px rgba(0, 105, 255, .25);
+    }
+
+    .resume-page.page-back {
+      transform: translate(23px, -15px) rotate(9deg);
+      opacity: .8;
+    }
+
+    .resume-page.page-middle {
+      transform: translate(12px, -6px) rotate(4deg);
+      background: linear-gradient(145deg, #1768c9, #07275c);
+    }
+
+    .resume-page.page-front {
+      padding: 17px 14px;
+      color: #0752bc;
+      background: linear-gradient(145deg, #ffffff, #d5f0ff 75%, #a6ddff);
+      border: 2px solid #dff8ff;
+      transform: translate(-3px, 7px);
+      box-shadow: 0 15px 40px rgba(0, 109, 255, .3);
+    }
+
+    .resume-page h3 {
+      font-size: 15px;
+      margin-bottom: 13px;
+    }
+
+    .resume-profile {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 13px;
+    }
+
+    .resume-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #b6e7ff, #6bbaff);
+      display: grid;
+      place-items: center;
+      color: #0877e8;
+      font-size: 21px;
+      flex-shrink: 0;
+    }
+
+    .resume-lines {
+      flex: 1;
+    }
+
+    .resume-lines i {
+      display: block;
+      height: 5px;
+      margin: 6px 0;
+      border-radius: 8px;
+      background: #83c7f8;
+    }
+
+    .resume-lines i:last-child {
+      width: 65%;
+    }
+
+    .resume-section-label {
+      font-size: 8px;
+      color: #4e86c1;
+      font-weight: 800;
+      margin: 12px 0 7px;
+    }
+
+    .resume-skills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .resume-skill {
+      background: #d0edff;
+      color: #0963c8;
+      border: 1px solid #91d3ff;
+      border-radius: 5px;
+      padding: 4px 5px;
+      font-size: 8px;
+      font-weight: 700;
+    }
+
+    .resume-progress {
+      height: 5px;
+      border-radius: 8px;
+      background: #a8dfff;
+      margin-top: 12px;
+      overflow: hidden;
+    }
+
+    .resume-progress span {
+      display: block;
+      height: 100%;
+      width: 92%;
+      background: linear-gradient(90deg, #087bff, #00d9d0);
+    }
+
+    .score-bubble {
+      position: absolute;
+      z-index: 4;
+      top: 100px;
+      right: 6px;
+      width: 79px;
+      height: 79px;
+      border-radius: 50%;
+      border: 4px solid #00e7d0;
+      background: linear-gradient(145deg, #087cff, #063eb7);
+      box-shadow: 0 0 25px rgba(0, 225, 210, .4);
+      color: white;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .score-bubble strong {
+      font-size: 21px;
+    }
+
+    .score-bubble small {
+      font-size: 8px;
+      margin-top: 2px;
+    }
+
+    .match-list {
+      position: absolute;
+      z-index: 5;
+      top: 150px;
+      right: -8px;
+      display: grid;
+      gap: 11px;
+    }
+
+    .match-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border: 1px solid #087dff;
+      border-radius: 25px;
+      color: #b9f8ff;
+      font-size: 10px;
+      white-space: nowrap;
+      background: linear-gradient(100deg, #062a62, #04183c);
+      box-shadow: 0 0 16px rgba(0, 130, 255, .2);
+    }
+
+    .match-item i {
+      color: #00e6c8;
+      font-size: 13px;
+    }
+
+    .ai-base {
+      position: absolute;
+      left: 38px;
+      bottom: 33px;
+      width: 240px;
+      height: 62px;
+      transform: perspective(220px) rotateX(18deg) rotate(-5deg);
+      border: 2px solid #68f4ff;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #00dfff, #087bff 65%, #063cbb);
+      box-shadow: 0 0 22px #008bff, 0 12px 0 #0646a5,
+                  0 20px 32px rgba(0, 117, 255, .35);
+      display: grid;
+      place-items: center;
+    }
+
+    .ai-base strong {
+      color: white;
+      font-size: 31px;
+      font-style: italic;
+      text-shadow: 0 0 13px white;
+    }
+
+    .ai-caption {
+      position: absolute;
+      left: 100px;
+      bottom: 5px;
+      color: #72edff;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .5px;
+    }
+
+    @media (max-width: 1150px) {
+      .resume-visual {
+        opacity: .25;
+        right: -45px;
+      }
+    }
+
+    @media (max-width: 800px) {
+      .resume-visual {
+        display: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="page">
+    
+    <button type="button" id="themeToggle" class="theme-toggle"
+        aria-label="Switch to light mode">
+    <i class="fa-solid fa-sun"></i>
+    <span>Light Mode</span>
+</button>
+
+    <!-- LEFT SIDE -->
+    <section class="hero">
+
+      <a class="brand" href="/">
+        <span class="brand-icon">
+          <i class="fa-solid fa-cube"></i>
+        </span>
+        <span>
+          <strong>Resume<span>AI</span></strong>
+          <small>Smarter Hiring. Better Teams.</small>
+        </span>
+      </a>
+
+      <div class="hero-content">
+        <h1>
+          AI-Powered<br>
+          Resume <span>Shortlisting</span><br>
+          System
+        </h1>
+
+        <p class="hero-description">
+          Save time, find the best talent. Our AI analyzes resumes,
+          matches skills with job requirements, and helps you hire smarter.
+        </p>
+
+        <div class="features">
+
+          <div class="feature">
+            <div class="feature-icon">
+              <i class="fa-solid fa-brain"></i>
+            </div>
+            <div>
+              <h3>AI Resume Analysis</h3>
+              <p>Extract skills, experience and key information.</p>
+            </div>
+          </div>
+
+          <div class="feature">
+            <div class="feature-icon">
+              <i class="fa-solid fa-bullseye"></i>
+            </div>
+            <div>
+              <h3>Smart Matching</h3>
+              <p>Match candidates with job requirements using AI.</p>
+            </div>
+          </div>
+
+          <div class="feature">
+            <div class="feature-icon">
+              <i class="fa-solid fa-users"></i>
+            </div>
+            <div>
+              <h3>Better Hiring Decisions</h3>
+              <p>View ranked candidates, scores and insights.</p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- PROFESSIONAL RESUME ILLUSTRATION -->
+      <div class="resume-visual" aria-label="AI resume matching illustration">
+
+        <div class="orbit orbit-one"></div>
+        <div class="orbit orbit-two"></div>
+
+        <div class="resume-stack">
+          <div class="resume-page page-back"></div>
+          <div class="resume-page page-middle"></div>
+
+          <div class="resume-page page-front">
+            <h3><i class="fa-regular fa-file-lines"></i> Candidate Profile</h3>
+
+            <div class="resume-profile">
+              <div class="resume-avatar">
+                <i class="fa-solid fa-user"></i>
+              </div>
+              <div class="resume-lines">
+                <i></i><i></i><i></i>
+              </div>
+            </div>
+
+            <div class="resume-section-label">CORE SKILLS</div>
+            <div class="resume-skills">
+              <span class="resume-skill">Python</span>
+              <span class="resume-skill">ML</span>
+              <span class="resume-skill">Data Analysis</span>
+              <span class="resume-skill">SQL</span>
+            </div>
+
+            <div class="resume-section-label">JOB COMPATIBILITY</div>
+            <div class="resume-progress"><span></span></div>
+          </div>
+        </div>
+
+        <div class="score-bubble">
+          <strong>92%</strong>
+          <small>Match Score</small>
+        </div>
+
+        <div class="match-list">
+          <div class="match-item">
+            <i class="fa-solid fa-circle-check"></i>
+            Skills Matched
+          </div>
+          <div class="match-item">
+            <i class="fa-solid fa-circle-check"></i>
+            Experience Match
+          </div>
+          <div class="match-item">
+            <i class="fa-solid fa-circle-check"></i>
+            Qualification Match
+          </div>
+        </div>
+
+        <div class="ai-base">
+          <strong>AI</strong>
+        </div>
+
+        <div class="ai-caption">
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+          AI RESUME MATCHING
+        </div>
+
+      </div>
+
+      <div class="trust-footer">
+        <i class="fa-solid fa-shield-halved"></i>
+        <span>Trusted by HR teams worldwide</span>
+        <span class="dots">● ● ● ●</span>
+      </div>
+
+    </section>
+
+    <!-- RIGHT SIDE: AUTHENTICATION -->
+    <section class="auth-area">
+      <div class="auth-card">
+
+        <div class="card-top">
+          <div class="card-brand">
+            <span class="brand-icon">
+              <i class="fa-solid fa-cube"></i>
+            </span>
+            <span>
+              <strong>Resume<span>AI</span></strong>
+              <small>AI RESUME SHORTLISTING SYSTEM</small>
+            </span>
+          </div>
+
+          <p class="switch-text">
+            Don't have an account?
+            <button type="button" id="topSwitchButton">Sign Up</button>
+          </p>
+        </div>
+
+        <h1 id="formTitle">Welcome Back</h1>
+
+        <p class="card-subtitle" id="formSubtitle">
+          Sign in to your account to continue to your HR dashboard.
+        </p>
+
+        <div class="tabs">
+          <button type="button" id="loginTab" class="tab active">Login</button>
+          <button type="button" id="signupTab" class="tab">Sign Up</button>
+        </div>
+
+        <form id="authForm">
+
+          <div class="field" id="nameField" hidden>
+            <label for="name">Full Name</label>
+            <div class="input-wrap">
+              <i class="fa-regular fa-user"></i>
+              <input id="name" name="name" type="text"
+                     placeholder="Enter your full name"
+                     autocomplete="name">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="email">Email Address</label>
+            <div class="input-wrap">
+              <i class="fa-regular fa-envelope"></i>
+              <input id="email" name="email" type="email"
+                     placeholder="Enter your email address"
+                     autocomplete="email" required>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="password">Password</label>
+            <div class="input-wrap">
+              <i class="fa-solid fa-lock"></i>
+              <input id="password" name="password" type="password"
+                     placeholder="Enter your password"
+                     autocomplete="current-password" required>
+              <button class="eye-button" type="button" id="togglePassword"
+                      aria-label="Show or hide password">
+                <i class="fa-regular fa-eye-slash"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="field" id="confirmPasswordField" hidden>
+            <label for="confirmPassword">Confirm Password</label>
+            <div class="input-wrap">
+              <i class="fa-solid fa-lock"></i>
+              <input id="confirmPassword" name="confirmPassword"
+                     type="password" placeholder="Confirm your password"
+                     autocomplete="new-password">
+            </div>
+          </div>
+
+          <div class="form-options" id="formOptions">
+            <label class="remember">
+              <input type="checkbox" id="rememberMe">
+              <span>Remember me</span>
+            </label>
+
+            <button type="button" class="text-button" id="forgotPassword">
+              Forgot password?
+            </button>
+          </div>
+
+          <button class="submit-button" id="submitButton" type="submit">
+            <span>Login to Dashboard</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+
+          <p id="message" class="message" role="status" aria-live="polite"></p>
+        </form>
+
+        <div class="divider"><span>OR</span></div>
+
+        <button class="google-button" type="button" id="googleButton">
+          <span class="google-g">G</span>
+          Continue with Google
+        </button>
+
+        <div class="secure-note">
+          <i class="fa-solid fa-lock"></i>
+          <span>Your data is safe and secure</span>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <script src="/static/auth.js"></script>
+</body>
+</html>

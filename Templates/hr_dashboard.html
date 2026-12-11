@@ -1,0 +1,2185 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101820">
+<title>ResumeAI | HR Workspace</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0a1118;
+  --sidebar:#101a24;
+  --panel:#141f2b;
+  --panel2:#1a2936;
+  --surface:#213240;
+  --text:#edf5f6;
+  --muted:#91a4b2;
+  --line:#2a3b48;
+  --accent:#38d6bd;
+  --accent-soft:rgba(56,214,189,.12);
+  --green:#36c995;
+  --red:#f07883;
+  --yellow:#e9b65e;
+  --shadow:0 18px 50px rgba(0,0,0,.18);
+  --radius:17px;
+}
+
+body.light{
+  color-scheme:light;
+  --bg:#f1f5f6;
+  --sidebar:#ffffff;
+  --panel:#ffffff;
+  --panel2:#f6f9fa;
+  --surface:#edf3f4;
+  --text:#192b34;
+  --muted:#758891;
+  --line:#e0e9eb;
+  --accent:#0b9f8d;
+  --accent-soft:rgba(11,159,141,.10);
+  --green:#159b70;
+  --red:#dc5968;
+  --yellow:#bb841c;
+  --shadow:0 12px 35px rgba(28,48,58,.06);
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+  font-family:Inter,Segoe UI,Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  transition:background .2s,color .2s;
+}
+
+button,input,select{font:inherit}
+button{cursor:pointer}
+a{color:inherit}
+svg{width:19px;height:19px;display:block;flex-shrink:0}
+
+/* SIDEBAR */
+
+.sidebar{
+  position:fixed;
+  inset:0 auto 0 0;
+  width:255px;
+  padding:25px 16px 17px;
+  background:var(--sidebar);
+  border-right:1px solid var(--line);
+  display:flex;
+  flex-direction:column;
+  z-index:30;
+  overflow-y:auto;
+  transition:transform .25s,background .2s;
+  scrollbar-width:thin;
+  scrollbar-color:var(--line) transparent;
+}
+
+.sidebar::-webkit-scrollbar{width:4px}
+.sidebar::-webkit-scrollbar-thumb{
+  background:var(--line);
+  border-radius:10px;
+}
+
+.brand{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:0 9px 30px;
+  margin-bottom:7px;
+}
+
+.brand-icon{
+  width:44px;
+  height:44px;
+  flex:0 0 44px;
+  display:grid;
+  place-items:center;
+  border-radius:14px;
+  background:var(--accent);
+  color:#08221e;
+  font-size:23px;
+  font-weight:900;
+  letter-spacing:-2px;
+  box-shadow:0 7px 20px rgba(56,214,189,.15);
+}
+
+.brand-name{
+  font-size:19px;
+  font-weight:850;
+  letter-spacing:-.7px;
+}
+
+.brand-sub{
+  display:block;
+  color:var(--muted);
+  font-size:8px;
+  font-weight:750;
+  letter-spacing:1.25px;
+  margin-top:4px;
+}
+
+.nav-label{
+  padding:0 11px;
+  margin:17px 0 9px;
+  color:var(--muted);
+  font-size:9px;
+  font-weight:800;
+  letter-spacing:1.45px;
+}
+
+.nav-btn{
+  position:relative;
+  display:flex;
+  align-items:center;
+  gap:13px;
+  width:100%;
+  min-height:46px;
+  padding:0 12px;
+  margin:2px 0;
+  border:1px solid transparent;
+  border-radius:11px;
+  background:transparent;
+  color:var(--muted);
+  text-align:left;
+  font-size:12px;
+  font-weight:650;
+  transition:background .2s,color .2s,border-color .2s,transform .2s;
+}
+
+.nav-btn svg{
+  width:19px;
+  height:19px;
+  transition:transform .2s;
+}
+
+.nav-btn span:not(.nav-arrow){flex:1}
+
+.nav-btn:hover{
+  background:var(--panel2);
+  color:var(--text);
+  transform:translateX(2px);
+}
+
+.nav-btn:hover svg{transform:scale(1.06)}
+
+.nav-btn.active{
+  color:var(--accent);
+  background:var(--accent-soft);
+  border-color:rgba(56,214,189,.16);
+  box-shadow:inset 3px 0 var(--accent);
+}
+
+.nav-btn.active svg{color:var(--accent)}
+
+.nav-arrow{
+  font-size:13px;
+  opacity:.7;
+}
+
+.nav-btn:focus-visible,
+.icon-btn:focus-visible{
+  outline:2px solid var(--accent);
+  outline-offset:3px;
+}
+
+.sidebar-bottom{
+  margin-top:auto;
+  padding-top:25px;
+}
+
+.sidebar-tip{
+  display:flex;
+  gap:11px;
+  padding:13px 12px;
+  margin-bottom:16px;
+  border:1px solid var(--line);
+  border-radius:13px;
+  background:var(--panel);
+}
+
+.tip-icon{
+  width:34px;
+  height:34px;
+  flex:0 0 34px;
+  display:grid;
+  place-items:center;
+  border-radius:10px;
+  color:var(--accent);
+  background:var(--accent-soft);
+}
+
+.tip-icon svg{width:17px;height:17px}
+
+.sidebar-tip strong{
+  display:block;
+  font-size:11px;
+  margin-bottom:5px;
+}
+
+.sidebar-tip p{
+  font-size:9px;
+  line-height:1.6;
+  color:var(--muted);
+}
+
+.user-mini{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:12px 9px;
+  border:1px solid var(--line);
+  border-radius:13px;
+  background:var(--panel);
+}
+
+.avatar{
+  width:37px;
+  height:37px;
+  border-radius:12px;
+  display:grid;
+  place-items:center;
+  background:var(--accent-soft);
+  color:var(--accent);
+  font-size:12px;
+  font-weight:800;
+  flex-shrink:0;
+}
+
+.hr-avatar{
+  width:40px;
+  height:40px;
+  border-radius:50%;
+  border:1px solid var(--accent);
+}
+
+.hr-avatar svg{width:21px;height:21px}
+
+.user-info{min-width:0;flex:1}
+
+.user-info strong{
+  display:block;
+  font-size:11px;
+  max-width:155px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+.user-info small{
+  display:block;
+  font-size:9px;
+  color:var(--muted);
+  margin-top:4px;
+  max-width:155px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+/* MAIN */
+
+.main{
+  margin-left:255px;
+  padding:29px 34px 55px;
+  max-width:1700px;
+}
+
+.topbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:16px;
+  margin-bottom:29px;
+}
+
+.topbar h1{
+  font-size:25px;
+  letter-spacing:-.8px;
+  font-weight:800;
+}
+
+.topbar p{
+  color:var(--muted);
+  font-size:11px;
+  margin-top:7px;
+}
+
+.top-actions{
+  display:flex;
+  align-items:center;
+  gap:11px;
+}
+
+.system-pill{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:9px 12px;
+  border:1px solid var(--line);
+  border-radius:30px;
+  color:var(--muted);
+  font-size:10px;
+  background:var(--panel);
+}
+
+.live-dot{
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:var(--green);
+  box-shadow:0 0 0 4px rgba(54,201,149,.12);
+}
+
+.icon-btn{
+  width:39px;
+  height:39px;
+  border-radius:11px;
+  display:grid;
+  place-items:center;
+  border:1px solid var(--line);
+  color:var(--text);
+  background:var(--panel);
+  transition:.2s;
+}
+
+.icon-btn:hover{
+  border-color:var(--accent);
+  color:var(--accent);
+}
+
+.mobile-menu{display:none}
+
+/* PAGE */
+
+.page{display:none;animation:fade .22s}
+.page.active{display:block}
+
+@keyframes fade{
+  from{opacity:.4;transform:translateY(5px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+/* WELCOME */
+
+.welcome{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:18px;
+  padding:25px;
+  margin-bottom:21px;
+  background:
+    radial-gradient(circle at 90% 10%,rgba(56,214,189,.10),transparent 35%),
+    linear-gradient(115deg,var(--panel2),var(--panel));
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  overflow:hidden;
+}
+
+.welcome h2{font-size:19px;font-weight:800}
+
+.welcome p{
+  font-size:11px;
+  color:var(--muted);
+  margin-top:7px;
+  line-height:1.6;
+}
+
+.welcome-date{font-size:10px;color:var(--muted)}
+
+/* STATS */
+
+.stats{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:14px;
+  margin-bottom:20px;
+}
+
+.stat-card,.panel,.profile-card{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+}
+
+.stat-card{
+  padding:18px;
+  min-width:0;
+  transition:transform .2s,border-color .2s;
+}
+
+.stat-card:hover{
+  transform:translateY(-3px);
+  border-color:rgba(56,214,189,.35);
+}
+
+.stat-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+}
+
+.stat-label{font-size:10px;color:var(--muted);font-weight:650}
+
+.stat-icon{
+  width:37px;
+  height:37px;
+  border-radius:11px;
+  display:grid;
+  place-items:center;
+  background:var(--accent-soft);
+  color:var(--accent);
+}
+
+.stat-number{
+  font-size:29px;
+  font-weight:850;
+  margin-top:17px;
+  letter-spacing:-1px;
+}
+
+.stat-note{font-size:9px;color:var(--muted);margin-top:5px}
+
+/* CHARTS */
+
+.charts{
+  display:grid;
+  grid-template-columns:1fr 1.45fr;
+  gap:15px;
+}
+
+.panel{padding:20px;min-width:0}
+.panel h3{font-size:12px;font-weight:750}
+
+.sub{
+  font-size:10px;
+  color:var(--muted);
+  margin-top:5px;
+  margin-bottom:16px;
+}
+
+.chart-wrap{height:220px;position:relative}
+
+/* SECTION HEAD */
+
+.section-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  margin:27px 0 14px;
+}
+
+.section-head h2{font-size:15px;font-weight:800}
+
+.section-head p{
+  font-size:10px;
+  color:var(--muted);
+  margin-top:5px;
+}
+
+/* BUTTONS */
+
+.btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  border:1px solid transparent;
+  border-radius:10px;
+  padding:10px 14px;
+  font-size:10px;
+  font-weight:750;
+  transition:.2s;
+}
+
+.btn svg{width:15px;height:15px}
+
+.btn-primary{background:var(--accent);color:#05231e}
+
+.btn-primary:hover{
+  filter:brightness(1.08);
+  transform:translateY(-1px);
+}
+
+.btn-secondary{
+  background:var(--panel2);
+  border-color:var(--line);
+  color:var(--text);
+}
+
+.btn-secondary:hover{
+  border-color:var(--accent);
+  color:var(--accent);
+}
+
+.btn-danger{background:rgba(220,89,104,.13);color:var(--red)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+
+/* TOOLBAR + TABLE */
+
+.panel-toolbar{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  flex-wrap:wrap;
+  margin:15px 0;
+}
+
+.field{
+  background:var(--bg);
+  border:1px solid var(--line);
+  color:var(--text);
+  border-radius:9px;
+  padding:10px 12px;
+  outline:none;
+  font-size:11px;
+}
+
+.field:focus{border-color:var(--accent)}
+.search{flex:1;min-width:190px}
+.table-scroll{overflow-x:auto;width:100%}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+  min-width:650px;
+}
+
+th{
+  text-align:left;
+  color:var(--muted);
+  font-size:9px;
+  padding:13px 11px;
+  border-bottom:1px solid var(--line);
+  letter-spacing:.5px;
+}
+
+td{
+  padding:14px 11px;
+  border-bottom:1px solid var(--line);
+  font-size:10px;
+}
+
+tbody tr:hover{background:var(--panel2)}
+
+.file-cell{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  min-width:150px;
+}
+
+.file-icon{
+  width:32px;
+  height:35px;
+  display:grid;
+  place-items:center;
+  border-radius:8px;
+  background:var(--accent-soft);
+  color:var(--accent);
+}
+
+.file-name{
+  font-weight:700;
+  max-width:190px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+.file-id{
+  display:block;
+  color:var(--muted);
+  font-size:9px;
+  margin-top:4px;
+}
+
+.score{font-weight:800;color:var(--accent)}
+
+.status{
+  display:inline-flex;
+  align-items:center;
+  border-radius:20px;
+  padding:5px 9px;
+  font-size:9px;
+  font-weight:800;
+}
+
+.status:before{
+  content:"";
+  width:5px;
+  height:5px;
+  border-radius:50%;
+  background:currentColor;
+  margin-right:5px;
+}
+
+.status.Pending{background:rgba(233,182,94,.13);color:var(--yellow)}
+.status.Shortlisted{background:rgba(54,201,149,.13);color:var(--green)}
+.status.Rejected{background:rgba(240,120,131,.13);color:var(--red)}
+
+.actions{display:flex;gap:5px;flex-wrap:wrap}
+
+.action-btn{
+  border:1px solid var(--line);
+  border-radius:7px;
+  padding:6px 8px;
+  font-size:9px;
+  background:var(--panel2);
+  color:var(--text);
+  transition:.2s;
+}
+
+.action-btn:hover{
+  border-color:var(--accent);
+  color:var(--accent);
+}
+
+.empty{
+  text-align:center;
+  padding:35px;
+  color:var(--muted);
+  font-size:11px;
+}
+
+/* HISTORY */
+
+.history-list{display:grid;gap:11px}
+
+.history-item{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  padding:17px;
+  background:var(--panel2);
+  border:1px solid var(--line);
+  border-radius:13px;
+}
+
+.history-item strong{font-size:12px}
+
+.history-item small{
+  display:block;
+  color:var(--muted);
+  font-size:9px;
+  margin-top:5px;
+}
+
+.history-count{
+  color:var(--accent);
+  font-size:23px;
+  font-weight:800;
+}
+
+.history-meta{
+  display:flex;
+  gap:7px;
+  flex-wrap:wrap;
+  margin-top:11px;
+}
+
+.history-meta span{
+  font-size:9px;
+  padding:6px 8px;
+  border-radius:7px;
+  background:var(--surface);
+  color:var(--muted);
+}
+
+.history-right{text-align:right;flex-shrink:0}
+.history-view-btn{margin-top:12px}
+
+/* PROFILE */
+
+.profile-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:15px;
+}
+
+.profile-card{padding:22px}
+.profile-card h3{font-size:14px}
+
+.profile-card>p{
+  font-size:10px;
+  color:var(--muted);
+  margin:7px 0 22px;
+}
+
+.form-group{margin-bottom:15px}
+
+.form-group label{
+  display:block;
+  font-size:10px;
+  color:var(--muted);
+  margin-bottom:7px;
+}
+
+.form-group input{width:100%;padding:12px}
+
+.form-message{font-size:10px;margin-top:12px;min-height:15px}
+.success-text{color:var(--green)}
+.error-text{color:var(--red)}
+
+/* MODAL */
+
+.modal-backdrop{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.72);
+  z-index:60;
+  align-items:center;
+  justify-content:center;
+  padding:18px;
+}
+
+.modal-backdrop.show{display:flex}
+
+.modal{
+  width:min(760px,100%);
+  max-height:90vh;
+  overflow:auto;
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:23px;
+}
+
+.modal-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:19px;
+}
+
+.modal-head h2{font-size:16px}
+
+.close-btn{
+  width:34px;
+  height:34px;
+  border:1px solid var(--line);
+  border-radius:9px;
+  background:var(--panel2);
+  color:var(--text);
+}
+
+.detail-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+
+.detail-box{
+  background:var(--panel2);
+  border:1px solid var(--line);
+  padding:13px;
+  border-radius:10px;
+  min-width:0;
+}
+
+.detail-box small{color:var(--muted);font-size:9px}
+
+.detail-box p{
+  font-size:11px;
+  margin-top:7px;
+  overflow-wrap:anywhere;
+}
+
+.skill-list{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+
+.skill{
+  background:var(--accent-soft);
+  color:var(--accent);
+  padding:6px 9px;
+  border-radius:7px;
+  font-size:9px;
+}
+
+.modal-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
+
+.batch-table{width:100%;min-width:500px;margin-top:13px}
+
+/* TOAST + OVERLAY */
+
+.toast{
+  position:fixed;
+  right:22px;
+  bottom:22px;
+  z-index:100;
+  padding:13px 17px;
+  border-radius:11px;
+  background:#153e35;
+  color:#a3f0d4;
+  font-size:11px;
+  opacity:0;
+  transform:translateY(12px);
+  pointer-events:none;
+  transition:.25s;
+  max-width:calc(100vw - 35px);
+}
+
+.toast.show{opacity:1;transform:translateY(0)}
+.sidebar-overlay{display:none}
+
+/* RESPONSIVE */
+
+@media(max-width:1100px){
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .charts{grid-template-columns:1fr}
+}
+
+@media(max-width:760px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+
+  .sidebar-overlay.show{
+    display:block;
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.5);
+    z-index:25;
+  }
+
+  .main{margin-left:0;padding:20px 16px 40px}
+  .mobile-menu{display:grid}
+  .profile-grid{grid-template-columns:1fr}
+}
+
+@media(max-width:480px){
+  .main{padding:17px 12px 35px}
+  .stats{gap:9px}
+  .stat-card{padding:13px}
+  .stat-number{font-size:23px}
+  .welcome{padding:17px;align-items:flex-start}
+  .welcome-date,.system-pill{display:none}
+  .topbar h1{font-size:20px}
+  .history-item{align-items:flex-start}
+  .detail-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+
+<!-- SVG ICONS -->
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+
+<symbol id="i-grid" viewBox="0 0 24 24">
+<rect x="3" y="3" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
+<rect x="14" y="3" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
+<rect x="3" y="14" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
+<rect x="14" y="14" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
+</symbol>
+
+<symbol id="i-users" viewBox="0 0 24 24">
+<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+</symbol>
+
+<symbol id="i-clock" viewBox="0 0 24 24">
+<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/>
+<path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+</symbol>
+
+<symbol id="i-plus" viewBox="0 0 24 24">
+<path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+</symbol>
+
+<symbol id="i-download" viewBox="0 0 24 24">
+<path d="M12 3v12m-5-5 5 5 5-5M4 20h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+</symbol>
+
+<symbol id="i-settings" viewBox="0 0 24 24">
+<circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/>
+<path d="M19.4 15l1.2 1-1.5 2.6-1.5-.6a8 8 0 0 1-1.5.9l-.3 1.6h-3l-.3-1.6a8 8 0 0 1-1.5-.9l-1.5.6-1.5-2.6 1.2-1a7 7 0 0 1 0-1.8l-1.2-1 1.5-2.6 1.5.6a8 8 0 0 1 1.5-.9l.3-1.6h3l.3 1.6a8 8 0 0 1 1.5.9l1.5-.6 1.5 2.6-1.2 1a7 7 0 0 1 0 1.8Z" fill="none" stroke="currentColor" stroke-width="1.3"/>
+</symbol>
+
+<symbol id="i-logout" viewBox="0 0 24 24">
+<path d="M10 17l5-5-5-5M15 12H3m9-8h7a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+</symbol>
+
+<symbol id="i-file" viewBox="0 0 24 24">
+<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" fill="none" stroke="currentColor" stroke-width="1.7"/>
+<path d="M14 2v6h6M8 13h8M8 17h8" fill="none" stroke="currentColor" stroke-width="1.7"/>
+</symbol>
+
+<symbol id="i-search" viewBox="0 0 24 24">
+<circle cx="10.8" cy="10.8" r="6.8" fill="none" stroke="currentColor" stroke-width="1.8"/>
+<path d="m16 16 5 5" fill="none" stroke="currentColor" stroke-width="1.8"/>
+</symbol>
+
+<symbol id="i-refresh" viewBox="0 0 24 24">
+<path d="M20 7v5h-5M4 17v-5h5M5.6 9a7 7 0 0 1 11.8-2L20 12M4 12l2.6 5a7 7 0 0 0 11.8-2" fill="none" stroke="currentColor" stroke-width="1.7"/>
+</symbol>
+
+<symbol id="i-moon" viewBox="0 0 24 24">
+<path d="M20.5 14A8.5 8.5 0 0 1 10 3.5 8.5 8.5 0 1 0 20.5 14Z" fill="none" stroke="currentColor" stroke-width="1.8"/>
+</symbol>
+
+<symbol id="i-sun" viewBox="0 0 24 24">
+<circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/>
+<path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" fill="none" stroke="currentColor" stroke-width="1.8"/>
+</symbol>
+
+<symbol id="i-menu" viewBox="0 0 24 24">
+<path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+</symbol>
+
+</svg>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+
+  <div class="brand">
+    <div class="brand-icon">R.</div>
+    <div>
+      <div class="brand-name">ResumeAI</div>
+      <div class="brand-sub">INTELLIGENT RECRUITMENT</div>
+    </div>
+  </div>
+
+  <div class="nav-label">WORKSPACE</div>
+
+  <button class="nav-btn active" data-view="overview">
+    <svg><use href="#i-grid"/></svg>
+    <span>Overview</span>
+  </button>
+
+  <button class="nav-btn" data-view="candidates">
+    <svg><use href="#i-users"/></svg>
+    <span>Candidates</span>
+  </button>
+
+  <button class="nav-btn" data-view="history">
+    <svg><use href="#i-clock"/></svg>
+    <span>Screening History</span>
+  </button>
+
+  <div class="nav-label">QUICK ACTIONS</div>
+
+  <button class="nav-btn" id="newScreeningBtn">
+    <svg><use href="#i-plus"/></svg>
+    <span>New Screening</span>
+    <span class="nav-arrow">↗</span>
+  </button>
+
+  <button class="nav-btn" id="exportBtn">
+    <svg><use href="#i-download"/></svg>
+    <span>Export CSV</span>
+  </button>
+
+  <div class="nav-label">ACCOUNT</div>
+
+  <button class="nav-btn" data-view="profile">
+    <svg><use href="#i-settings"/></svg>
+    <span>Profile Settings</span>
+  </button>
+
+  <button class="nav-btn" id="logoutBtn">
+    <svg><use href="#i-logout"/></svg>
+    <span>Logout</span>
+  </button>
+
+  <div class="sidebar-bottom">
+
+
+    <div class="user-mini">
+      <div class="avatar hr-avatar" id="sidebarAvatar" title="HR Profile" aria-label="HR Profile">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+          <circle cx="12" cy="7" r="4"/>
+        </svg>
+      </div>
+
+      <div class="user-info">
+        <strong id="sidebarName">HR User</strong>
+        <small id="sidebarEmail">Loading email...</small>
+      </div>
+    </div>
+
+  </div>
+</aside>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+<header class="topbar">
+
+  <div style="display:flex;gap:12px;align-items:flex-start">
+    <button class="icon-btn mobile-menu" id="mobileMenu" aria-label="Open menu">
+      <svg><use href="#i-menu"/></svg>
+    </button>
+
+    <div>
+      <h1 id="pageTitle">Dashboard Overview</h1>
+      <p id="pageSubtitle">Your recruitment activity at a glance.</p>
+    </div>
+  </div>
+
+  <div class="top-actions">
+    <div class="system-pill">
+      <span class="live-dot"></span>
+      System Active
+    </div>
+
+    <button class="icon-btn" id="themeToggle" aria-label="Toggle theme">
+      <svg id="themeIcon"><use href="#i-moon"/></svg>
+    </button>
+
+    <div class="avatar" id="topAvatar">HR</div>
+  </div>
+
+</header>
+
+<!-- OVERVIEW -->
+<section class="page active" id="overviewView">
+
+  <div class="welcome">
+    <div>
+      <h2>Welcome to your HR workspace</h2>
+      <p>Track candidates, review screening results and manage your recruitment pipeline.</p>
+    </div>
+    <div class="welcome-date" id="todayDate"></div>
+  </div>
+
+  <div class="stats">
+
+    <div class="stat-card">
+      <div class="stat-top">
+        <span class="stat-label">Total Candidates</span>
+        <span class="stat-icon"><svg><use href="#i-users"/></svg></span>
+      </div>
+      <div class="stat-number" id="totalStat">0</div>
+      <div class="stat-note">All uploaded resumes</div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-top">
+        <span class="stat-label">Shortlisted</span>
+        <span class="stat-icon"><svg><use href="#i-grid"/></svg></span>
+      </div>
+      <div class="stat-number" id="shortStat">0</div>
+      <div class="stat-note">Candidates shortlisted</div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-top">
+        <span class="stat-label">Pending Review</span>
+        <span class="stat-icon"><svg><use href="#i-clock"/></svg></span>
+      </div>
+      <div class="stat-number" id="pendingStat">0</div>
+      <div class="stat-note">Awaiting your decision</div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-top">
+        <span class="stat-label">Average Match</span>
+        <span class="stat-icon"><svg><use href="#i-file"/></svg></span>
+      </div>
+      <div class="stat-number" id="averageStat">0%</div>
+      <div class="stat-note">Average matching score</div>
+    </div>
+
+  </div>
+
+  <div class="charts">
+
+    <div class="panel">
+      <h3>Candidate Distribution</h3>
+      <p class="sub">Breakdown by candidate status</p>
+      <div class="chart-wrap">
+        <canvas id="statusChart"></canvas>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>Match Score Overview</h3>
+      <p class="sub">Distribution across match score ranges</p>
+      <div class="chart-wrap">
+        <canvas id="scoreChart"></canvas>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="section-head">
+    <div>
+      <h2>Recent Candidates</h2>
+      <p>Latest resumes added to your workspace</p>
+    </div>
+    <button class="btn btn-secondary" data-goto="candidates">View All Candidates →</button>
+  </div>
+
+  <div class="panel">
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>RESUME</th>
+            <th>MATCH SCORE</th>
+            <th>STATUS</th>
+            <th>DATE</th>
+            <th>ACTIONS</th>
+          </tr>
+        </thead>
+        <tbody id="recentTable"></tbody>
+      </table>
+    </div>
+  </div>
+
+</section>
+
+<!-- CANDIDATES -->
+<section class="page" id="candidatesView">
+
+  <div class="section-head">
+    <div>
+      <h2>Candidate Management</h2>
+      <p>Search, review and update candidate status</p>
+    </div>
+    <button class="btn btn-primary" id="refreshBtn">
+      <svg><use href="#i-refresh"/></svg>
+      Refresh
+    </button>
+  </div>
+
+  <div class="panel">
+
+    <div class="panel-toolbar">
+
+      <div class="field search" style="display:flex;align-items:center;gap:8px">
+        <svg><use href="#i-search"/></svg>
+        <input id="searchInput" aria-label="Search candidates" placeholder="Search filename or candidate ID..." style="background:transparent;border:0;outline:0;color:var(--text);width:100%;font-size:11px">
+      </div>
+
+      <select class="field" id="statusFilter">
+        <option value="All">All Status</option>
+        <option>Pending</option>
+        <option>Shortlisted</option>
+        <option>Rejected</option>
+      </select>
+
+      <select class="field" id="sortFilter">
+        <option value="newest">Newest First</option>
+        <option value="oldest">Oldest First</option>
+        <option value="highest">Highest Score</option>
+        <option value="lowest">Lowest Score</option>
+      </select>
+
+    </div>
+
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>RESUME</th>
+            <th>MATCH SCORE</th>
+            <th>RECOMMENDATION</th>
+            <th>STATUS</th>
+            <th>DATE</th>
+            <th>ACTIONS</th>
+          </tr>
+        </thead>
+        <tbody id="candidateTable"></tbody>
+      </table>
+    </div>
+
+    <div id="candidateEmpty" class="empty" style="display:none">No candidates found.</div>
+
+  </div>
+</section>
+
+<!-- HISTORY -->
+<section class="page" id="historyView">
+
+  <div class="section-head">
+    <div>
+      <h2>Screening History</h2>
+      <p>Review your previous screening batches</p>
+    </div>
+    <button class="btn btn-secondary" id="historyRefresh">↻ Refresh</button>
+  </div>
+
+  <div class="panel">
+    <div class="history-list" id="historyList">
+      <div class="empty">Loading screening history...</div>
+    </div>
+  </div>
+
+</section>
+
+<!-- PROFILE -->
+<section class="page" id="profileView">
+
+  <div class="section-head">
+    <div>
+      <h2>Profile Settings</h2>
+      <p>Manage your account details and security</p>
+    </div>
+  </div>
+
+  <div class="profile-grid">
+
+    <div class="profile-card">
+      <h3>Personal Information</h3>
+      <p>Update your account name and email address.</p>
+
+      <form id="profileForm">
+
+        <div class="form-group">
+          <label for="profileName">Full Name</label>
+          <input class="field" id="profileName" required maxlength="100" placeholder="Enter your name">
+        </div>
+
+        <div class="form-group">
+          <label for="profileEmail">Email Address</label>
+          <input class="field" id="profileEmail" type="email" required placeholder="Enter your email">
+        </div>
+
+        <button class="btn btn-primary" type="submit" id="saveProfileBtn">Save Changes</button>
+        <div class="form-message" id="profileMessage"></div>
+
+      </form>
+    </div>
+
+    <div class="profile-card">
+      <h3>Change Password</h3>
+      <p>Choose a new password to secure your account.</p>
+
+      <form id="passwordForm">
+
+        <div class="form-group">
+          <label for="currentPassword">Current Password</label>
+          <input class="field" id="currentPassword" type="password" required autocomplete="current-password">
+        </div>
+
+        <div class="form-group">
+          <label for="newPassword">New Password</label>
+          <input class="field" id="newPassword" type="password" required minlength="8" autocomplete="new-password" placeholder="Minimum 8 characters">
+        </div>
+
+        <div class="form-group">
+          <label for="confirmPassword">Confirm New Password</label>
+          <input class="field" id="confirmPassword" type="password" required minlength="8" autocomplete="new-password">
+        </div>
+
+        <button class="btn btn-primary" type="submit" id="changePasswordBtn">Update Password</button>
+        <div class="form-message" id="passwordMessage"></div>
+
+      </form>
+    </div>
+
+  </div>
+</section>
+
+</main>
+
+<!-- CANDIDATE MODAL -->
+<div class="modal-backdrop" id="candidateModal">
+
+  <div class="modal">
+
+    <div class="modal-head">
+      <h2 id="modalTitle">Candidate Details</h2>
+      <button class="close-btn" id="closeModal" aria-label="Close">✕</button>
+    </div>
+
+    <div id="candidateDetails">
+      <div class="empty">Loading...</div>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- JAVASCRIPT -->
+<script>
+"use strict";
+
+const $ = id => document.getElementById(id);
+
+let candidates = [];
+let statusChart = null;
+let scoreChart = null;
+let toastTimer;
+
+const pageInfo = {
+  overview:["Dashboard Overview","Your recruitment activity at a glance."],
+  candidates:["Candidate Management","Search, review and update candidate status."],
+  history:["Screening History","Review your previous screening activity."],
+  profile:["Profile Settings","Manage your account details and security."]
+};
+
+async function apiFetch(url,options={}){
+  const response = await fetch(url,{
+    credentials:"same-origin",
+    ...options,
+    headers:{...(options.headers||{})}
+  });
+
+  const type = response.headers.get("content-type") || "";
+  let data = {};
+
+  if(type.includes("application/json")) data = await response.json();
+
+  if(!response.ok){
+    throw new Error(data.detail || data.message || `Request failed (${response.status})`);
+  }
+
+  return data;
+}
+
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g,c=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#039;"
+  }[c]));
+}
+
+function showToast(message,error=false){
+  const el = $("toast");
+
+  el.textContent = message;
+  el.style.background = error ? "#49252e" : "#153e35";
+  el.style.color = error ? "#ffabb4" : "#a3f0d4";
+  el.classList.add("show");
+
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>el.classList.remove("show"),3000);
+}
+
+function showMessage(id,message,success=true){
+  const el = $(id);
+  el.textContent = message;
+  el.className = "form-message " + (success ? "success-text" : "error-text");
+}
+
+function formatDate(value){
+  if(!value) return "—";
+
+  const raw = String(value);
+  const date = new Date(raw.includes("T") ? raw : raw.replace(" ","T")+"Z");
+
+  return Number.isNaN(date.getTime()) ? raw : date.toLocaleString(undefined,{
+    day:"2-digit",
+    month:"short",
+    year:"numeric",
+    hour:"2-digit",
+    minute:"2-digit"
+  });
+}
+
+function initials(name){
+  return String(name || "HR")
+    .trim()
+    .split(/\s+/)
+    .slice(0,2)
+    .map(x=>x[0]||"")
+    .join("")
+    .toUpperCase();
+}
+
+function updateUserDisplay(name,email){
+  const label = name || email || "HR User";
+
+  $("sidebarName").textContent = label;
+  $("sidebarEmail").textContent = email || "Email not available";
+  $("sidebarAvatar").title = email || label;
+  $("sidebarAvatar").setAttribute("aria-label",`HR profile: ${label}`);
+  $("topAvatar").textContent = initials(label);
+}
+
+async function loadCurrentUser(){
+  try{
+    const data = await apiFetch("/current-user");
+    const user = data.user || data;
+
+    updateUserDisplay(user.name,user.email);
+
+  }catch(error){
+    console.error("Current user load failed:",error);
+
+    $("sidebarName").textContent = "HR User";
+    $("sidebarEmail").textContent = "Email not available";
+  }
+}
+
+function statusBadge(status){
+  const safe = ["Pending","Shortlisted","Rejected"].includes(status) ? status : "Pending";
+  return `<span class="status ${safe}">${safe}</span>`;
+}
+
+function getScore(c){
+  const n = Number(c.match_score ?? 0);
+  return Number.isFinite(n) ? n : 0;
+}
+
+function parseSkills(value){
+  if(Array.isArray(value)) return value;
+  if(!value) return [];
+
+  if(typeof value === "string"){
+    try{
+      const p = JSON.parse(value);
+      if(Array.isArray(p)) return p;
+    }catch(_){}
+
+    return value.split(/[,;]/).map(x=>x.trim()).filter(Boolean);
+  }
+
+  return [];
+}
+
+/* THEME */
+
+function setTheme(theme){
+  const light = theme === "light";
+
+  document.body.classList.toggle("light",light);
+
+  $("themeIcon").innerHTML = `<use href="${light ? "#i-sun" : "#i-moon"}"/>`;
+
+  $("themeToggle").title = light ? "Switch to dark mode" : "Switch to light mode";
+
+  try{
+    localStorage.setItem("resumeai-theme",theme);
+  }catch(_){}
+
+  if(candidates.length) renderCharts();
+}
+
+(function(){
+  let t = "dark";
+
+  try{
+    t = localStorage.getItem("resumeai-theme") || "dark";
+  }catch(_){}
+
+  setTheme(t);
+})();
+
+$("themeToggle").addEventListener("click",()=>{
+  setTheme(document.body.classList.contains("light") ? "dark" : "light");
+});
+
+/* NAVIGATION */
+
+function closeMobileMenu(){
+  $("sidebar").classList.remove("open");
+  $("sidebarOverlay").classList.remove("show");
+}
+
+function showView(view){
+  if(!pageInfo[view]) return;
+
+  document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
+
+  $(view+"View").classList.add("active");
+
+  document.querySelectorAll(".nav-btn[data-view]").forEach(x=>{
+    x.classList.toggle("active",x.dataset.view===view);
+  });
+
+  $("pageTitle").textContent = pageInfo[view][0];
+  $("pageSubtitle").textContent = pageInfo[view][1];
+
+  if(window.location.hash !== "#"+view){
+    history.replaceState(null,"","#"+view);
+  }
+
+  closeMobileMenu();
+
+  if(view==="profile") loadProfile();
+  if(view==="history") loadHistory();
+  if(view==="candidates") renderCandidates();
+}
+
+document.querySelectorAll(".nav-btn[data-view]").forEach(b=>{
+  b.addEventListener("click",()=>showView(b.dataset.view));
+});
+
+document.querySelectorAll("[data-goto]").forEach(b=>{
+  b.addEventListener("click",()=>showView(b.dataset.goto));
+});
+
+function openDashboardHash(){
+  const requestedView = window.location.hash.replace(/^#/,"").trim();
+  const allowedViews = ["overview","candidates","history","profile"];
+
+  if(allowedViews.includes(requestedView)){
+    showView(requestedView);
+  }else if(!requestedView){
+    showView("overview");
+  }
+}
+
+window.addEventListener("hashchange",openDashboardHash);
+openDashboardHash();
+
+$("mobileMenu").addEventListener("click",()=>{
+  $("sidebar").classList.toggle("open");
+  $("sidebarOverlay").classList.toggle("show");
+});
+
+$("sidebarOverlay").addEventListener("click",closeMobileMenu);
+
+$("newScreeningBtn").addEventListener("click",()=>{
+  window.location.href = "/screening";
+});
+
+/* PROFILE */
+
+async function loadProfile(){
+  try{
+    const d = await apiFetch("/profile");
+    const p = d.profile || d;
+
+    $("profileName").value = p.name || "";
+    $("profileEmail").value = p.email || "";
+
+    updateUserDisplay(p.name,p.email);
+
+  }catch(e){
+    showMessage("profileMessage",e.message,false);
+  }
+}
+
+$("profileForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+
+  const name = $("profileName").value.trim();
+  const email = $("profileEmail").value.trim();
+
+  if(!name || !email){
+    return showMessage("profileMessage","Please fill in both fields.",false);
+  }
+
+  $("saveProfileBtn").disabled = true;
+
+  try{
+    const d = await apiFetch("/profile",{
+      method:"PATCH",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({name,email})
+    });
+
+    const p = d.profile || {name,email};
+
+    $("profileName").value = p.name || name;
+    $("profileEmail").value = p.email || email;
+
+    updateUserDisplay(p.name || name,p.email || email);
+
+    showMessage("profileMessage","Profile updated successfully.");
+    showToast("Profile updated.");
+
+  }catch(e){
+    showMessage("profileMessage",e.message,false);
+
+  }finally{
+    $("saveProfileBtn").disabled = false;
+  }
+});
+
+$("passwordForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+
+  const current_password = $("currentPassword").value;
+  const new_password = $("newPassword").value;
+  const confirm = $("confirmPassword").value;
+
+  if(new_password.length < 8){
+    return showMessage("passwordMessage","Password must contain at least 8 characters.",false);
+  }
+
+  if(new_password !== confirm){
+    return showMessage("passwordMessage","Passwords do not match.",false);
+  }
+
+  $("changePasswordBtn").disabled = true;
+
+  try{
+    const d = await apiFetch("/change-password",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({current_password,new_password})
+    });
+
+    showMessage("passwordMessage",d.message || "Password changed successfully.");
+    $("passwordForm").reset();
+    showToast("Password updated.");
+
+  }catch(e){
+    showMessage("passwordMessage",e.message,false);
+
+  }finally{
+    $("changePasswordBtn").disabled = false;
+  }
+});
+
+/* CANDIDATES */
+
+async function loadCandidates(){
+  $("refreshBtn").disabled = true;
+
+  try{
+    const d = await apiFetch("/candidates");
+
+    candidates = Array.isArray(d.candidates) ? d.candidates : [];
+
+    updateStats();
+    renderRecent();
+    renderCandidates();
+    renderCharts();
+
+  }catch(e){
+    showToast("Could not load candidates: "+e.message,true);
+
+    $("candidateTable").innerHTML = '<tr><td colspan="6" class="empty">Unable to load candidates.</td></tr>';
+    $("recentTable").innerHTML = '<tr><td colspan="5" class="empty">Unable to load candidates.</td></tr>';
+
+  }finally{
+    $("refreshBtn").disabled = false;
+  }
+}
+
+function updateStats(){
+  const total = candidates.length;
+  const short = candidates.filter(c=>c.status==="Shortlisted").length;
+  const pending = candidates.filter(c=>(c.status||"Pending")==="Pending").length;
+
+  const avg = total
+    ? Math.round(candidates.reduce((s,c)=>s+getScore(c),0)/total)
+    : 0;
+
+  $("totalStat").textContent = total;
+  $("shortStat").textContent = short;
+  $("pendingStat").textContent = pending;
+  $("averageStat").textContent = avg+"%";
+}
+
+function candidateActions(c){
+  const id = Number(c.id);
+
+  return `<div class="actions">
+    <button class="action-btn" data-action="view" data-id="${id}">View</button>
+    <button class="action-btn" data-action="shortlist" data-id="${id}">Shortlist</button>
+    <button class="action-btn" data-action="reject" data-id="${id}">Reject</button>
+    <button class="action-btn" data-action="pending" data-id="${id}">Pending</button>
+  </div>`;
+}
+
+function fileCell(c){
+  return `<div class="file-cell">
+    <span class="file-icon"><svg><use href="#i-file"/></svg></span>
+    <span>
+      <span class="file-name">${escapeHTML(c.filename)}</span>
+      <small class="file-id">Candidate ID: ${Number(c.id)}</small>
+    </span>
+  </div>`;
+}
+
+function renderRecent(){
+  const rows = [...candidates]
+    .sort((a,b)=>new Date(b.created_at)-new Date(a.created_at))
+    .slice(0,5);
+
+  $("recentTable").innerHTML = rows.length
+    ? rows.map(c=>`<tr>
+        <td>${fileCell(c)}</td>
+        <td class="score">${getScore(c).toFixed(1)}%</td>
+        <td>${statusBadge(c.status)}</td>
+        <td>${escapeHTML(formatDate(c.created_at))}</td>
+        <td>${candidateActions(c)}</td>
+      </tr>`).join("")
+    : '<tr><td colspan="5" class="empty">No candidates uploaded yet.</td></tr>';
+}
+
+function renderCandidates(){
+  const query = ($("searchInput").value || "").toLowerCase().trim();
+  const status = $("statusFilter").value;
+  const sort = $("sortFilter").value;
+
+  let rows = candidates.filter(c=>
+    (
+      String(c.filename||"").toLowerCase().includes(query) ||
+      String(c.id).includes(query)
+    ) &&
+    (status==="All" || (c.status||"Pending")===status)
+  );
+
+  rows.sort((a,b)=>
+    sort==="highest" ? getScore(b)-getScore(a) :
+    sort==="lowest" ? getScore(a)-getScore(b) :
+    sort==="oldest" ? new Date(a.created_at)-new Date(b.created_at) :
+    new Date(b.created_at)-new Date(a.created_at)
+  );
+
+  $("candidateEmpty").style.display = rows.length ? "none" : "block";
+
+  $("candidateTable").innerHTML = rows.map(c=>`<tr>
+    <td>${fileCell(c)}</td>
+    <td class="score">${getScore(c).toFixed(1)}%</td>
+    <td>${escapeHTML(c.recommendation||"—")}</td>
+    <td>${statusBadge(c.status)}</td>
+    <td>${escapeHTML(formatDate(c.created_at))}</td>
+    <td>${candidateActions(c)}</td>
+  </tr>`).join("");
+}
+
+$("searchInput").addEventListener("input",renderCandidates);
+$("statusFilter").addEventListener("change",renderCandidates);
+$("sortFilter").addEventListener("change",renderCandidates);
+$("refreshBtn").addEventListener("click",loadCandidates);
+
+/* CHARTS */
+
+function renderCharts(){
+  if(typeof Chart==="undefined") return;
+
+  const light = document.body.classList.contains("light");
+  const tick = light ? "#73838d" : "#aab8ca";
+  const grid = light ? "#e1e8eb" : "#293947";
+
+  const count = {
+    Pending:candidates.filter(c=>(c.status||"Pending")==="Pending").length,
+    Shortlisted:candidates.filter(c=>c.status==="Shortlisted").length,
+    Rejected:candidates.filter(c=>c.status==="Rejected").length
+  };
+
+  const scores = [
+    candidates.filter(c=>getScore(c)<40).length,
+    candidates.filter(c=>getScore(c)>=40&&getScore(c)<60).length,
+    candidates.filter(c=>getScore(c)>=60&&getScore(c)<80).length,
+    candidates.filter(c=>getScore(c)>=80).length
+  ];
+
+  if(statusChart) statusChart.destroy();
+  if(scoreChart) scoreChart.destroy();
+
+  statusChart = new Chart($("statusChart"),{
+    type:"doughnut",
+
+    data:{
+      labels:["Pending","Shortlisted","Rejected"],
+      datasets:[{
+        data:[count.Pending,count.Shortlisted,count.Rejected],
+        backgroundColor:["#e9b65e","#36c995","#f07883"],
+        borderWidth:0
+      }]
+    },
+
+    options:{
+      maintainAspectRatio:false,
+      cutout:"72%",
+
+      plugins:{
+        legend:{
+          position:"bottom",
+          labels:{
+            color:tick,
+            padding:17,
+            font:{size:10},
+            usePointStyle:true
+          }
+        }
+      }
+    }
+  });
+
+  scoreChart = new Chart($("scoreChart"),{
+    type:"bar",
+
+    data:{
+      labels:["0–39%","40–59%","60–79%","80–100%"],
+      datasets:[{
+        label:"Candidates",
+        data:scores,
+        backgroundColor:["#64748b","#8ba2b5","#1cae9d","#38d6bd"],
+        borderRadius:7,
+        maxBarThickness:45
+      }]
+    },
+
+    options:{
+      maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+
+      scales:{
+        x:{
+          ticks:{color:tick},
+          grid:{display:false}
+        },
+
+        y:{
+          beginAtZero:true,
+          ticks:{color:tick,precision:0},
+          grid:{color:grid}
+        }
+      }
+    }
+  });
+}
+
+/* SCREENING HISTORY */
+
+async function loadHistory(){
+  $("historyList").innerHTML = '<div class="empty">Loading screening history...</div>';
+
+  try{
+    const d = await apiFetch("/screening-history");
+    const history = d.history || [];
+
+    if(!history.length){
+      $("historyList").innerHTML = '<div class="empty">No screening history available yet.</div>';
+      return;
+    }
+
+    $("historyList").innerHTML = history.map(i=>`
+      <div class="history-item">
+
+        <div>
+          <strong>Screening #${Number(i.batch_id)}</strong>
+
+          <small>${escapeHTML(formatDate(i.screening_date))}</small>
+
+          <div class="history-meta">
+            <span>Total: ${Number(i.total_candidates)}</span>
+            <span>Shortlisted: ${Number(i.shortlisted)}</span>
+            <span>Rejected: ${Number(i.rejected)}</span>
+            <span>Pending: ${Number(i.pending)}</span>
+            <span>Average: ${Number(i.average_score||0)}%</span>
+          </div>
+
+          <button class="btn btn-primary history-view-btn" data-batch="${Number(i.batch_id)}">
+            View Details
+          </button>
+        </div>
+
+        <div class="history-right">
+          <div class="history-count">${Number(i.total_candidates)}</div>
+          <small>Resumes</small>
+        </div>
+
+      </div>
+    `).join("");
+
+  }catch(e){
+    $("historyList").innerHTML = `<div class="empty">Unable to load history: ${escapeHTML(e.message)}</div>`;
+  }
+}
+
+$("historyRefresh").addEventListener("click",loadHistory);
+
+async function viewScreeningBatch(id){
+  $("modalTitle").textContent = "Screening Details";
+  $("candidateModal").classList.add("show");
+  $("candidateDetails").innerHTML = '<div class="empty">Loading screening details...</div>';
+
+  try{
+    const d = await apiFetch(`/screening-history/${id}`);
+    const rows = d.candidates || [];
+
+    $("candidateDetails").innerHTML = `
+      <div class="detail-grid">
+
+        <div class="detail-box">
+          <small>Screening ID</small>
+          <p>#${Number(d.batch_id)}</p>
+        </div>
+
+        <div class="detail-box">
+          <small>Screening Date</small>
+          <p>${escapeHTML(formatDate(d.screening_date))}</p>
+        </div>
+
+        <div class="detail-box">
+          <small>Total Candidates</small>
+          <p>${Number(d.total_candidates)}</p>
+        </div>
+
+      </div>
+
+      <h3 style="font-size:12px;margin-top:22px">Screened Candidates</h3>
+
+      <div class="table-scroll">
+        <table class="batch-table">
+
+          <thead>
+            <tr>
+              <th>RESUME</th>
+              <th>MATCH SCORE</th>
+              <th>STATUS</th>
+              <th>ACTION</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            ${rows.length ? rows.map(c=>`<tr>
+              <td>${escapeHTML(c.filename)}</td>
+              <td class="score">${Number(c.match_score||0).toFixed(1)}%</td>
+              <td>${statusBadge(c.status)}</td>
+              <td><button class="action-btn" data-action="view" data-id="${Number(c.id)}">View</button></td>
+            </tr>`).join("") : '<tr><td colspan="4" class="empty">No candidates in this screening.</td></tr>'}
+          </tbody>
+
+        </table>
+      </div>`;
+
+  }catch(e){
+    $("candidateDetails").innerHTML = `<div class="empty">${escapeHTML(e.message)}</div>`;
+  }
+}
+
+/* STATUS UPDATE */
+
+async function updateStatus(id,status){
+  try{
+    await apiFetch(
+      `/candidates/${id}/status?status=${encodeURIComponent(status)}`,
+      {method:"PATCH"}
+    );
+
+    const c = candidates.find(x=>Number(x.id)===Number(id));
+
+    if(c) c.status = status;
+
+    updateStats();
+    renderRecent();
+    renderCandidates();
+    renderCharts();
+
+    showToast(`Candidate status updated to ${status}.`);
+
+  }catch(e){
+    showToast(e.message,true);
+  }
+}
+
+/* CANDIDATE DETAILS */
+
+async function viewCandidate(id){
+  $("modalTitle").textContent = "Candidate Details";
+  $("candidateModal").classList.add("show");
+  $("candidateDetails").innerHTML = '<div class="empty">Loading candidate details...</div>';
+
+  try{
+    const d = await apiFetch(`/candidates/${id}`);
+    const c = d.candidate || d;
+
+    const matched = parseSkills(c.matched_skills);
+    const missing = parseSkills(c.missing_skills);
+    const skills = parseSkills(c.resume_skills);
+
+    const skillHTML = a=>a.length
+      ? a.map(s=>`<span class="skill">${escapeHTML(s)}</span>`).join("")
+      : '<span style="font-size:10px;color:var(--muted)">None listed</span>';
+
+    $("candidateDetails").innerHTML = `
+      <div class="detail-grid">
+
+        <div class="detail-box">
+          <small>Resume File</small>
+          <p>${escapeHTML(c.filename)}</p>
+        </div>
+
+        <div class="detail-box">
+          <small>Match Score</small>
+          <p class="score">${getScore(c).toFixed(1)}%</p>
+        </div>
+
+        <div class="detail-box">
+          <small>Status</small>
+          <p>${statusBadge(c.status)}</p>
+        </div>
+
+        <div class="detail-box">
+          <small>Recommendation</small>
+          <p>${escapeHTML(c.recommendation||"—")}</p>
+        </div>
+
+        <div class="detail-box">
+          <small>Text Similarity</small>
+          <p>${Number(c.text_similarity_score||0).toFixed(1)}%</p>
+        </div>
+
+        <div class="detail-box">
+          <small>Uploaded</small>
+          <p>${escapeHTML(formatDate(c.created_at))}</p>
+        </div>
+
+      </div>
+
+      <div style="margin-top:20px">
+        <h3 style="font-size:12px">Resume Skills</h3>
+        <div class="skill-list">${skillHTML(skills)}</div>
+      </div>
+
+      <div style="margin-top:17px">
+        <h3 style="font-size:12px">Matched Skills</h3>
+        <div class="skill-list">${skillHTML(matched)}</div>
+      </div>
+
+      <div style="margin-top:17px">
+        <h3 style="font-size:12px">Missing Skills</h3>
+        <div class="skill-list">${skillHTML(missing)}</div>
+      </div>
+
+      <div class="modal-actions">
+
+        <a class="btn btn-secondary" style="text-decoration:none"
+          href="/candidates/${Number(id)}/resume"
+          target="_blank" rel="noopener">
+          View Resume PDF
+        </a>
+
+        <a class="btn btn-primary" style="text-decoration:none"
+          href="/candidates/${Number(id)}/resume?download=true">
+          Download PDF
+        </a>
+
+      </div>`;
+
+  }catch(e){
+    $("candidateDetails").innerHTML = `<div class="empty">${escapeHTML(e.message)}</div>`;
+  }
+}
+
+/* ACTION EVENTS */
+
+document.addEventListener("click",e=>{
+
+  const batch = e.target.closest("[data-batch]");
+
+  if(batch){
+    const id = Number(batch.dataset.batch);
+
+    if(id>0) viewScreeningBatch(id);
+
+    return;
+  }
+
+  const b = e.target.closest("[data-action]");
+
+  if(!b) return;
+
+  const id = Number(b.dataset.id);
+  const action = b.dataset.action;
+
+  if(!Number.isInteger(id)||id<=0) return;
+
+  if(action==="view") viewCandidate(id);
+  if(action==="shortlist") updateStatus(id,"Shortlisted");
+  if(action==="reject") updateStatus(id,"Rejected");
+  if(action==="pending") updateStatus(id,"Pending");
+
+});
+
+$("closeModal").addEventListener("click",()=>{
+  $("candidateModal").classList.remove("show");
+});
+
+$("candidateModal").addEventListener("click",e=>{
+  if(e.target===$("candidateModal")){
+    $("candidateModal").classList.remove("show");
+  }
+});
+
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){
+    $("candidateModal").classList.remove("show");
+  }
+});
+
+/* CSV EXPORT */
+
+$("exportBtn").addEventListener("click",async()=>{
+
+  try{
+    const r = await fetch("/export-candidates",{
+      credentials:"same-origin"
+    });
+
+    if(!r.ok){
+      let msg = "Export failed.";
+
+      try{
+        const d = await r.json();
+        msg = d.detail || msg;
+      }catch(_){}
+
+      throw new Error(msg);
+    }
+
+    const blob = await r.blob();
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+
+    a.href = url;
+    a.download = "candidate_report.csv";
+
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+
+    showToast("CSV exported successfully.");
+
+  }catch(e){
+    showToast(e.message,true);
+  }
+
+});
+
+/* LOGOUT */
+
+$("logoutBtn").addEventListener("click",async()=>{
+
+  $("logoutBtn").disabled = true;
+
+  try{
+    await apiFetch("/logout",{method:"POST"});
+  }catch(e){
+    console.error(e);
+  }
+
+  window.location.href = "/login";
+
+});
+
+/* INITIALIZE */
+
+$("todayDate").textContent = new Date().toLocaleDateString(undefined,{
+  weekday:"short",
+  day:"numeric",
+  month:"short",
+  year:"numeric"
+});
+
+async function initializeDashboard(){
+  await loadCurrentUser();
+  await loadCandidates();
+}
+
+initializeDashboard();
+
+</script>
+</body>
+</html>
