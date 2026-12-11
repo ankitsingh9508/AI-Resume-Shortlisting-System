@@ -43,26 +43,43 @@ ResumeAI is an intelligent recruitment platform that analyzes resumes, compares 
 | Transformers | NLP |
 | Sentence Transformers | Semantic Matching |
 
+## 📸 Project Screenshots
+
+### 1. HR Dashboard
+![HR Dashboard](screenshots/dashboard.png)
+
+### 2. Login Page
+![Login Page](screenshots/loginpage.png)
+
+### 3. Candidate Management
+![Candidate Management](screenshots/candidate.png)
+
+### 4. Job Management
+![Job Management](screenshots/new.png)
+
+### 5. AI Resume Screening
+![AI Resume Screening](screenshots/screening.png)
+
+### 6. Profile Page
+![Profile Page](screenshots/profilepage.png)
+
 ## 📂 Project Structure
 
 ```text
 AI-Resume-Shortlisting/
-│
 ├── main.py
 ├── auth.py
 ├── main_backup.py
-│
 ├── Templates/
 │   ├── auth.html
 │   ├── hr_dashboard.html
 │   └── index.html
-│
 ├── static/
 │   ├── auth.css
 │   ├── auth.js
 │   ├── script.js
 │   └── style.css
-│
+├── screenshots/
 ├── uploads/
 ├── .gitignore
 └── README.md
@@ -88,9 +105,7 @@ cd AI-Resume-Shortlisting-System
 python -m venv venv
 ```
 
-### 4. Activate Virtual Environment
-
-Windows:
+### 4. Activate Virtual Environment (Windows)
 
 ```bash
 venv\Scripts\activate
@@ -102,7 +117,7 @@ venv\Scripts\activate
 pip install fastapi uvicorn python-multipart jinja2 python-dotenv
 ```
 
-Install your AI model dependencies and document-processing libraries as required by the project.
+Install any additional AI model and document-processing dependencies required by the project.
 
 ### 6. Run Application
 
