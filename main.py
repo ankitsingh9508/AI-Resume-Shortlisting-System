@@ -2,13 +2,14 @@
 import os
 import re
 import uuid
-import sqlite3
+import json
 import csv
+import sqlite3
 
-from io import StringIO, BytesIO
+from io import StringIO
 from pathlib import Path
 from typing import Annotated
-from pydantic import BaseModel, Field
+
 import auth
 
 from fastapi import (
@@ -32,9 +33,12 @@ from fastapi.responses import (
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 
-from pypdf import PdfReader
+from pydantic import BaseModel, Field
+
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
+
+from resume_extractor import extract_resume_text as extract_resume_file_text
 
 
 # =====================================================
@@ -59,7 +63,9 @@ SESSION_SECRET = os.getenv("SESSION_SECRET")
 
 if not SESSION_SECRET:
     if ENVIRONMENT == "production":
-        raise RuntimeError("SESSION_SECRET must be configured in production.")
+        raise RuntimeError(
+            "SESSION_SECRET must be configured in production."
+        )
 
     SESSION_SECRET = "local-development-secret-change-before-deployment"
 
@@ -71,7 +77,7 @@ if not SESSION_SECRET:
 app = FastAPI(
     title="AI-Powered Resume Shortlisting System",
     description="AI Resume Screening and Candidate Management",
-    version="5.4.0"
+    version="6.0.0"
 )
 
 
@@ -171,23 +177,54 @@ async def security_headers(request: Request, call_next):
 # =====================================================
 
 SKILLS = [
-    "python",
-    "java",
-    "c++",
-    "javascript",
-    "react",
-    "html",
-    "css",
-    "sql",
-    "mongodb",
-    "fastapi",
-    "machine learning",
-    "deep learning",
-    "data science",
-    "communication",
-    "leadership",
-    "excel",
-    "power bi"
+    # IT AND PROGRAMMING
+    "python", "java", "c++", "c", "javascript",
+    "typescript", "react", "node.js", "html", "css",
+    "sql", "mongodb", "mysql", "postgresql",
+    "fastapi", "flask", "django", "api",
+    "machine learning", "deep learning",
+    "data science", "data analysis",
+    "artificial intelligence", "pandas", "numpy",
+    "scikit-learn", "tensorflow", "pytorch",
+    "power bi", "tableau", "excel",
+    "git", "github", "docker", "aws",
+    "azure", "linux", "rest api",
+
+    # BUSINESS AND MANAGEMENT
+    "business administration", "business development",
+    "business analysis", "management",
+    "project management", "team management",
+    "strategic planning", "operations management",
+    "market research", "business strategy",
+    "client relationship", "customer relationship",
+    "crm", "sales", "marketing",
+    "digital marketing", "seo", "social media marketing",
+    "financial analysis", "financial reporting",
+    "accounting", "bookkeeping", "tally",
+    "gst", "taxation", "auditing",
+    "budgeting", "payroll", "invoicing",
+
+    # BANKING AND FINANCE
+    "banking", "retail banking", "investment banking",
+    "loan processing", "credit analysis",
+    "risk management", "compliance",
+    "kyc", "aml", "bank reconciliation",
+    "financial modelling", "portfolio management",
+
+    # HOTEL AND HOSPITALITY
+    "hotel management", "hospitality",
+    "front office", "housekeeping",
+    "food and beverage", "food service",
+    "guest relations", "reservation management",
+    "event management", "customer service",
+    "hotel operations", "restaurant management",
+
+    # GENERAL PROFESSIONAL SKILLS
+    "communication", "leadership", "teamwork",
+    "problem solving", "time management",
+    "critical thinking", "adaptability",
+    "presentation", "negotiation",
+    "decision making", "interpersonal skills"
 ]
 
 
@@ -237,7 +274,8 @@ def init_db():
             "status": "TEXT DEFAULT 'Pending'",
             "resume_path": "TEXT",
             "batch_id": "INTEGER",
-            "ai_summary": "TEXT"
+            "ai_summary": "TEXT",
+            "candidate_profile": "TEXT"
         }
 
         for column, definition in migrations.items():
@@ -284,6 +322,7 @@ def init_db():
 
 init_db()
 
+
 # =====================================================
 # INTERVIEW QUESTION REQUEST MODEL
 # =====================================================
@@ -291,6 +330,7 @@ init_db()
 class InterviewQuestionRequest(BaseModel):
     candidate_id: int = Field(gt=0)
     job_description: str = Field(default="", max_length=20000)
+
 
 # =====================================================
 # AUTHENTICATION
@@ -301,7 +341,10 @@ def require_login(request: Request):
     user = request.session.get("user")
 
     if not isinstance(user, dict):
-        raise HTTPException(status_code=401, detail="Please login first.")
+        raise HTTPException(
+            status_code=401,
+            detail="Please login first."
+        )
 
     user_id = user.get("id")
 
@@ -343,7 +386,6 @@ def home(request: Request):
     user = request.session.get("user")
 
     if isinstance(user, dict) and user.get("id"):
-
         return RedirectResponse("/hr-dashboard", status_code=303)
 
     return RedirectResponse("/login", status_code=303)
@@ -359,7 +401,6 @@ def login_page(request: Request):
     user = request.session.get("user")
 
     if isinstance(user, dict) and user.get("id"):
-
         return RedirectResponse("/hr-dashboard", status_code=303)
 
     return FileResponse(TEMPLATES_DIR / "auth.html")
@@ -382,7 +423,7 @@ def hr_dashboard(request: Request):
 
 
 # =====================================================
-# NEW SCREENING PAGE
+# SCREENING PAGE
 # =====================================================
 
 @app.get("/screening")
@@ -429,7 +470,7 @@ def health():
 
 def find_skills(text: str):
 
-    text = text.lower()
+    text = (text or "").lower()
 
     found = []
 
@@ -444,32 +485,12 @@ def find_skills(text: str):
 
 
 # =====================================================
-# PDF TEXT EXTRACTION
+# RESUME EXTRACTION
 # =====================================================
 
-def extract_resume_text(content: bytes):
+def extract_resume_text(content: bytes, filename: str):
 
-    try:
-        reader = PdfReader(BytesIO(content))
-
-    except Exception as error:
-        raise ValueError("Invalid or corrupted PDF.") from error
-
-    if reader.is_encrypted:
-        raise ValueError("Please upload an unlocked PDF.")
-
-    if len(reader.pages) > 50:
-        raise ValueError("PDF contains too many pages.")
-
-    text = "\n".join(
-        page.extract_text() or ""
-        for page in reader.pages
-    )
-
-    if not text.strip():
-        raise ValueError("No readable text found in PDF.")
-
-    return text
+    return extract_resume_file_text(content, filename)
 
 
 # =====================================================
@@ -492,7 +513,10 @@ def analyze_text(resume_text: str, job_description: str):
     ]
 
     match_score = (
-        round(len(matched_skills) / len(required_skills) * 100, 2)
+        round(
+            len(matched_skills) / len(required_skills) * 100,
+            2
+        )
         if required_skills else 0.0
     )
 
@@ -510,22 +534,37 @@ def analyze_text(resume_text: str, job_description: str):
             matrix[1:2]
         )[0][0]
 
-        text_similarity_score = round(float(similarity) * 100, 2)
+        text_similarity_score = round(
+            float(similarity) * 100,
+            2
+        )
 
     except ValueError:
         text_similarity_score = 0.0
 
     if not required_skills:
-        recommendation = "No supported skills detected. Manual review required."
+
+        recommendation = (
+            "No supported skills detected. Manual review required."
+        )
 
     elif match_score >= 70:
-        recommendation = "High skill match - Review recommended."
+
+        recommendation = (
+            "High skill match - Review recommended."
+        )
 
     elif match_score >= 40:
-        recommendation = "Moderate skill match - Manual review recommended."
+
+        recommendation = (
+            "Moderate skill match - Manual review recommended."
+        )
 
     else:
-        recommendation = "Low skill match - Manual review recommended."
+
+        recommendation = (
+            "Low skill match - Manual review recommended."
+        )
 
     return {
         "match_score": match_score,
@@ -542,7 +581,7 @@ def analyze_text(resume_text: str, job_description: str):
 # AI CANDIDATE SUMMARY
 # =====================================================
 
-def generate_candidate_summary(resume_text: str, result: dict) -> str:
+def generate_candidate_summary(resume_text: str, result: dict):
 
     matched = result.get("matched_skills", [])
     missing = result.get("missing_skills", [])
@@ -552,35 +591,39 @@ def generate_candidate_summary(resume_text: str, result: dict) -> str:
         strengths = ", ".join(matched[:6])
         strength_line = f"Relevant skills found: {strengths}."
     else:
-        strength_line = "No supported job-related skills were detected in the resume."
+        strength_line = (
+            "No supported job-related skills were detected."
+        )
 
     if missing:
         gaps = ", ".join(missing[:6])
         gap_line = f"Job-description skills not found: {gaps}."
     else:
-        gap_line = "All supported skills detected in the job description were found."
+        gap_line = (
+            "All supported skills detected in the job description were found."
+        )
 
-    clean_text = " ".join((resume_text or "").split())
+    text = " ".join((resume_text or "").split())
 
-    if len(clean_text) > 420:
-        clean_text = clean_text[:420].rsplit(" ", 1)[0] + "..."
+    if len(text) > 420:
+        text = text[:420].rsplit(" ", 1)[0] + "..."
 
     if score >= 70:
         assessment = "Strong skills overlap; HR review is recommended."
-
     elif score >= 40:
         assessment = "Partial skills overlap; manual review is recommended."
-
     else:
         assessment = "Limited detected skills overlap; manual review is recommended."
 
     overview = (
-        f"Resume text overview: {clean_text}"
-        if clean_text
-        else "No readable resume overview is available."
+        f"Resume text overview: {text}"
+        if text else "No readable resume overview is available."
     )
 
-    return f"{assessment} {strength_line} {gap_line} {overview}"
+    return (
+        f"{assessment} {strength_line} "
+        f"{gap_line} {overview}"
+    )
 
 
 # =====================================================
@@ -603,15 +646,31 @@ def create_screening_batch(user_id: int):
 # SAVE CANDIDATE
 # =====================================================
 
-def save_candidate(result: dict, user_id: int, resume_content: bytes, batch_id: int):
+def save_candidate(
+    result: dict,
+    user_id: int,
+    resume_content: bytes,
+    batch_id: int
+):
+
+    original_filename = Path(
+        result.get("filename", "resume.pdf")
+    ).name
+
+    extension = Path(original_filename).suffix.lower()
+
+    if extension not in [".pdf", ".docx"]:
+        raise ValueError("Only PDF and DOCX files are supported.")
 
     user_folder = UPLOAD_DIR / str(user_id)
     user_folder.mkdir(parents=True, exist_ok=True)
 
-    saved_filename = uuid.uuid4().hex + ".pdf"
+    saved_filename = uuid.uuid4().hex + extension
     resume_path = user_folder / saved_filename
 
     resume_path.write_bytes(resume_content)
+
+    candidate_profile = result.get("profile", {})
 
     try:
 
@@ -630,13 +689,14 @@ def save_candidate(result: dict, user_id: int, resume_content: bytes, batch_id: 
                     recommendation,
                     status,
                     resume_path,
-                    ai_summary
+                    ai_summary,
+                    candidate_profile
                 )
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pending', ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pending', ?, ?, ?)
             """, (
                 user_id,
                 batch_id,
-                result["filename"],
+                original_filename,
                 result["match_score"],
                 result["text_similarity_score"],
                 ", ".join(result["matched_skills"]),
@@ -644,7 +704,8 @@ def save_candidate(result: dict, user_id: int, resume_content: bytes, batch_id: 
                 ", ".join(result["resume_skills"]),
                 result["recommendation"],
                 str(resume_path),
-                result.get("ai_summary", "")
+                result.get("ai_summary", ""),
+                json.dumps(candidate_profile, ensure_ascii=False)
             ))
 
             return cursor.lastrowid
@@ -660,10 +721,16 @@ def save_candidate(result: dict, user_id: int, resume_content: bytes, batch_id: 
 
 async def process_resume(file: UploadFile):
 
-    filename = file.filename or "unknown.pdf"
+    filename = Path(
+        file.filename or "unknown.pdf"
+    ).name
 
-    if not filename.lower().endswith(".pdf"):
-        raise ValueError("Only PDF files are supported.")
+    extension = Path(filename).suffix.lower()
+
+    if extension not in [".pdf", ".docx"]:
+        raise ValueError(
+            "Only PDF and DOCX files are supported."
+        )
 
     content = await file.read(MAX_FILE_SIZE + 1)
 
@@ -671,16 +738,15 @@ async def process_resume(file: UploadFile):
         raise ValueError("Uploaded file is empty.")
 
     if len(content) > MAX_FILE_SIZE:
-        raise ValueError("PDF size must be less than 5 MB.")
+        raise ValueError("Resume size must be less than 5 MB.")
 
-    if not content.startswith(b"%PDF-"):
-        raise ValueError("Invalid PDF file.")
-
-    resume_text = extract_resume_text(content)
+    extracted = extract_resume_text(content, filename)
 
     return {
-        "filename": Path(filename).name,
-        "resume_text": resume_text,
+        "filename": filename,
+        "resume_text": extracted["text"],
+        "profile": extracted["profile"],
+        "file_type": extracted["file_type"],
         "resume_content": content
     }
 
@@ -706,6 +772,12 @@ async def analyze_resume(
                 detail="Job description is required."
             )
 
+        if len(job_description) > 20000:
+            raise HTTPException(
+                status_code=400,
+                detail="Job description is too long."
+            )
+
         processed = await process_resume(file)
 
         result = analyze_text(
@@ -718,13 +790,19 @@ async def analyze_resume(
             result
         )
 
+        result["profile"] = processed["profile"]
+
         return {
             "filename": processed["filename"],
             **result
         }
 
     except ValueError as error:
-        raise HTTPException(status_code=400, detail=str(error))
+
+        raise HTTPException(
+            status_code=400,
+            detail=str(error)
+        )
 
     finally:
         await file.close()
@@ -788,6 +866,8 @@ async def rank_resumes(
                     result
                 )
 
+                result["profile"] = processed["profile"]
+
                 if batch_id is None:
                     batch_id = create_screening_batch(user["id"])
 
@@ -818,7 +898,10 @@ async def rank_resumes(
 
             except Exception as error:
 
-                print("Resume processing error:", repr(error))
+                print(
+                    "Resume processing error:",
+                    repr(error)
+                )
 
                 results.append({
                     "filename": file.filename,
@@ -852,7 +935,10 @@ async def rank_resumes(
                 item for item in results
                 if item["status"] == "error"
             ],
-            "note": "AI scores are screening indicators, not final hiring decisions."
+            "note": (
+                "AI scores are screening indicators, "
+                "not final hiring decisions."
+            )
         }
 
     finally:
@@ -889,15 +975,31 @@ def get_candidates(request: Request):
                 ai_summary,
                 status,
                 created_at,
-                batch_id
+                batch_id,
+                candidate_profile
             FROM candidates
             WHERE user_id = ?
             ORDER BY id DESC
         """, (user["id"],)).fetchall()
 
+    candidates = []
+
+    for row in rows:
+
+        candidate = dict(row)
+
+        try:
+            candidate["candidate_profile"] = json.loads(
+                candidate.get("candidate_profile") or "{}"
+            )
+        except (json.JSONDecodeError, TypeError):
+            candidate["candidate_profile"] = {}
+
+        candidates.append(candidate)
+
     return {
-        "total_candidates": len(rows),
-        "candidates": [dict(row) for row in rows]
+        "total_candidates": len(candidates),
+        "candidates": candidates
     }
 
 
@@ -906,7 +1008,10 @@ def get_candidates(request: Request):
 # =====================================================
 
 @app.get("/candidates/{candidate_id}")
-def get_candidate_details(candidate_id: int, request: Request):
+def get_candidate_details(
+    candidate_id: int,
+    request: Request
+):
 
     user = require_login(request)
 
@@ -918,7 +1023,10 @@ def get_candidate_details(candidate_id: int, request: Request):
             SELECT *
             FROM candidates
             WHERE id = ? AND user_id = ?
-        """, (candidate_id, user["id"])).fetchone()
+        """, (
+            candidate_id,
+            user["id"]
+        )).fetchone()
 
     if row is None:
         raise HTTPException(
@@ -928,13 +1036,24 @@ def get_candidate_details(candidate_id: int, request: Request):
 
     candidate = dict(row)
 
-    for field in ["matched_skills", "missing_skills", "resume_skills"]:
+    for field in [
+        "matched_skills",
+        "missing_skills",
+        "resume_skills"
+    ]:
 
         candidate[field] = [
             item.strip()
             for item in (candidate[field] or "").split(",")
             if item.strip()
         ]
+
+    try:
+        candidate["candidate_profile"] = json.loads(
+            candidate.get("candidate_profile") or "{}"
+        )
+    except (json.JSONDecodeError, TypeError):
+        candidate["candidate_profile"] = {}
 
     candidate.pop("resume_path", None)
 
@@ -960,7 +1079,10 @@ def get_candidate_resume(
             SELECT filename, resume_path
             FROM candidates
             WHERE id = ? AND user_id = ?
-        """, (candidate_id, user["id"])).fetchone()
+        """, (
+            candidate_id,
+            user["id"]
+        )).fetchone()
 
     if row is None:
         raise HTTPException(
@@ -973,23 +1095,46 @@ def get_candidate_resume(
     if not saved_path:
         raise HTTPException(
             status_code=404,
-            detail="Resume PDF is not available."
+            detail="Resume is not available."
         )
 
     resume_path = Path(saved_path).resolve()
     user_folder = (UPLOAD_DIR / str(user["id"])).resolve()
 
-    if not resume_path.is_relative_to(user_folder) or not resume_path.is_file():
+    if (
+        not resume_path.is_relative_to(user_folder)
+        or not resume_path.is_file()
+    ):
         raise HTTPException(
             status_code=404,
             detail="Resume file not found."
         )
 
+    extension = resume_path.suffix.lower()
+
+    mime_types = {
+        ".pdf": "application/pdf",
+        ".docx": (
+            "application/vnd.openxmlformats-officedocument."
+            "wordprocessingml.document"
+        )
+    }
+
+    media_type = mime_types.get(extension)
+
+    if not media_type:
+        raise HTTPException(
+            status_code=400,
+            detail="Unsupported resume format."
+        )
+
     return FileResponse(
         path=resume_path,
-        media_type="application/pdf",
+        media_type=media_type,
         filename=Path(filename).name,
-        content_disposition_type="attachment" if download else "inline",
+        content_disposition_type=(
+            "attachment" if download else "inline"
+        ),
         headers={"Cache-Control": "no-store, private"}
     )
 
@@ -1007,7 +1152,11 @@ def update_candidate_status(
 
     user = require_login(request)
 
-    allowed_statuses = ["Pending", "Shortlisted", "Rejected"]
+    allowed_statuses = [
+        "Pending",
+        "Shortlisted",
+        "Rejected"
+    ]
 
     if status not in allowed_statuses:
         raise HTTPException(
@@ -1021,7 +1170,11 @@ def update_candidate_status(
             UPDATE candidates
             SET status = ?
             WHERE id = ? AND user_id = ?
-        """, (status, candidate_id, user["id"]))
+        """, (
+            status,
+            candidate_id,
+            user["id"]
+        ))
 
         if cursor.rowcount == 0:
             raise HTTPException(
@@ -1054,9 +1207,18 @@ def screening_history(request: Request):
                 sb.id AS batch_id,
                 sb.created_at AS screening_date,
                 COUNT(c.id) AS total_candidates,
-                SUM(CASE WHEN c.status = 'Shortlisted' THEN 1 ELSE 0 END) AS shortlisted,
-                SUM(CASE WHEN c.status = 'Pending' THEN 1 ELSE 0 END) AS pending,
-                SUM(CASE WHEN c.status = 'Rejected' THEN 1 ELSE 0 END) AS rejected,
+                SUM(
+                    CASE WHEN c.status = 'Shortlisted'
+                    THEN 1 ELSE 0 END
+                ) AS shortlisted,
+                SUM(
+                    CASE WHEN c.status = 'Pending'
+                    THEN 1 ELSE 0 END
+                ) AS pending,
+                SUM(
+                    CASE WHEN c.status = 'Rejected'
+                    THEN 1 ELSE 0 END
+                ) AS rejected,
                 ROUND(AVG(c.match_score), 2) AS average_score
             FROM screening_batches sb
             LEFT JOIN candidates c
@@ -1094,7 +1256,10 @@ def screening_history(request: Request):
 # =====================================================
 
 @app.get("/screening-history/{batch_id}")
-def screening_batch_details(batch_id: int, request: Request):
+def screening_batch_details(
+    batch_id: int,
+    request: Request
+):
 
     user = require_login(request)
 
@@ -1103,10 +1268,15 @@ def screening_batch_details(batch_id: int, request: Request):
         conn.row_factory = sqlite3.Row
 
         batch = conn.execute("""
-            SELECT id AS batch_id, created_at AS screening_date
+            SELECT
+                id AS batch_id,
+                created_at AS screening_date
             FROM screening_batches
             WHERE id = ? AND user_id = ?
-        """, (batch_id, user["id"])).fetchone()
+        """, (
+            batch_id,
+            user["id"]
+        )).fetchone()
 
         if batch is None:
             raise HTTPException(
@@ -1130,9 +1300,14 @@ def screening_batch_details(batch_id: int, request: Request):
             FROM candidates
             WHERE batch_id = ? AND user_id = ?
             ORDER BY match_score DESC, id DESC
-        """, (batch_id, user["id"])).fetchall()
+        """, (
+            batch_id,
+            user["id"]
+        )).fetchall()
 
-    candidate_list = [dict(row) for row in candidates]
+    candidate_list = [
+        dict(row) for row in candidates
+    ]
 
     return {
         **dict(batch),
@@ -1194,34 +1369,14 @@ def export_candidates(request: Request):
         iter([output.getvalue().encode("utf-8-sig")]),
         media_type="text/csv",
         headers={
-            "Content-Disposition": 'attachment; filename="candidate_report.csv"',
+            "Content-Disposition": (
+                'attachment; filename="candidate_report.csv"'
+            ),
             "Cache-Control": "no-store, private"
         }
     )
 
 
-# =====================================================
-# CUSTOM OPENAPI
-# =====================================================
-
-def custom_openapi():
-
-    if app.openapi_schema:
-        return app.openapi_schema
-
-    schema = get_openapi(
-        title=app.title,
-        version=app.version,
-        description=app.description,
-        routes=app.routes
-    )
-
-    app.openapi_schema = schema
-
-    return schema
-
-
-app.openapi = custom_openapi
 # =====================================================
 # INTERVIEW QUESTION GENERATOR
 # =====================================================
@@ -1233,7 +1388,6 @@ def generate_interview_questions(
 
     questions = []
 
-    # Technical questions based on matched skills
     technical_templates = {
         "python": [
             "What are the differences between lists and tuples in Python?",
@@ -1296,7 +1450,6 @@ def generate_interview_questions(
         ]
     }
 
-    # Questions based on skills found in resume
     for skill in matched_skills:
 
         skill = skill.lower().strip()
@@ -1311,7 +1464,6 @@ def generate_interview_questions(
                     "question": question
                 })
 
-    # Questions based on missing skills
     for skill in missing_skills:
 
         skill = skill.lower().strip()
@@ -1326,12 +1478,11 @@ def generate_interview_questions(
             )
         })
 
-    # General problem-solving questions
     general_questions = [
-        "Describe a technical problem you solved and explain your approach.",
+        "Describe a problem you solved and explain your approach.",
         "How do you debug an issue when the cause is not immediately clear?",
-        "How do you approach learning a new technology?",
-        "How would you explain a complex technical concept to a non-technical person?"
+        "How do you approach learning a new skill?",
+        "How would you explain a complex concept to a non-technical person?"
     ]
 
     for question in general_questions:
@@ -1342,10 +1493,9 @@ def generate_interview_questions(
             "question": question
         })
 
-    # HR questions
     hr_questions = [
-        "Tell me about a project you have worked on.",
-        "What was your role and contribution to that project?",
+        "Tell me about a project or assignment you have worked on.",
+        "What was your role and contribution to that work?",
         "How do you manage deadlines and multiple tasks?",
         "What would you like to learn in this role?"
     ]
@@ -1369,7 +1519,6 @@ def generate_candidate_interview_questions(
 
     user = require_login(request)
 
-    # Fetch only the logged-in HR user's candidate
     with sqlite3.connect(DB_PATH) as conn:
 
         conn.row_factory = sqlite3.Row
@@ -1390,7 +1539,6 @@ def generate_candidate_interview_questions(
         )).fetchone()
 
     if candidate is None:
-
         raise HTTPException(
             status_code=404,
             detail="Candidate not found."
@@ -1410,10 +1558,11 @@ def generate_candidate_interview_questions(
         if skill.strip()
     ]
 
-    # If a job description is provided, use its detected skills
     if data.job_description.strip():
 
-        required_skills = find_skills(data.job_description)
+        required_skills = find_skills(
+            data.job_description
+        )
 
         resume_skills = [
             skill.strip()
@@ -1446,7 +1595,31 @@ def generate_candidate_interview_questions(
         "total_questions": len(questions),
         "questions": questions,
         "note": (
-            "Questions are generated using predefined rules and detected skills. "
-            "They should be reviewed by the interviewer."
+            "Questions are generated using predefined rules and "
+            "detected skills. They should be reviewed by the interviewer."
         )
     }
+
+
+# =====================================================
+# CUSTOM OPENAPI
+# =====================================================
+
+def custom_openapi():
+
+    if app.openapi_schema:
+        return app.openapi_schema
+
+    schema = get_openapi(
+        title=app.title,
+        version=app.version,
+        description=app.description,
+        routes=app.routes
+    )
+
+    app.openapi_schema = schema
+
+    return schema
+
+
+app.openapi = custom_openapi
